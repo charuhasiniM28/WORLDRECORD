@@ -21,6 +21,8 @@ class LearningController extends ChangeNotifier {
   static const String _recentEnglishKey = 'translia_recent_english_searches';
   static const String _recentTamilKey = 'translia_recent_tamil_searches';
   static const String _recentHistoryKey = 'translia_recent_searches_history';
+  static const String _bestQuizTaEnKey = 'translia_best_quiz_ta_en';
+  static const String _bestQuizEnTaKey = 'translia_best_quiz_en_ta';
   static final RegExp _tamilUnicode = RegExp(r'[\u0B80-\u0BFF]');
 
   final List<DictionaryEntry> _entries;
@@ -34,11 +36,15 @@ class LearningController extends ChangeNotifier {
   final List<RecentSearchItem> _recentSearches = <RecentSearchItem>[];
   int _searchesToday = 0;
   int _streakDays = 1;
+  int _bestQuizScoreTaEn = 0;
+  int _bestQuizScoreEnTa = 0;
   bool _isInitialized = false;
 
   LanguageDirection get direction => _direction;
   String get searchQuery => _searchQuery;
   bool get isInitialized => _isInitialized;
+  int get bestQuizScoreTaEn => _bestQuizScoreTaEn;
+  int get bestQuizScoreEnTa => _bestQuizScoreEnTa;
   List<DictionaryEntry> get entries => List.unmodifiable(_entries);
   List<String> get recentEnglishSearches =>
       List.unmodifiable(_recentEnglishSearches);
@@ -113,6 +119,8 @@ class LearningController extends ChangeNotifier {
 
       _searchesToday = prefs.getInt(_searchesKey) ?? 0;
       _streakDays = prefs.getInt(_streakKey) ?? 1;
+      _bestQuizScoreTaEn = prefs.getInt(_bestQuizTaEnKey) ?? 0;
+      _bestQuizScoreEnTa = prefs.getInt(_bestQuizEnTaKey) ?? 0;
 
       final savedRecentEnglish = prefs.getStringList(_recentEnglishKey);
       if (savedRecentEnglish != null) {
@@ -326,6 +334,25 @@ class LearningController extends ChangeNotifier {
     _bookmarkedIds.clear();
     notifyListeners();
     await _persistStringList(_bookmarksKey, const <String>[]);
+  }
+
+  /// Saves a new high score for the specified quiz direction (`tamilToEnglish`
+  /// when [englishToTamil] is false, `englishToTamil` when true).
+  Future<void> recordQuizScore({
+    required bool englishToTamil,
+    required int score,
+  }) async {
+    if (englishToTamil) {
+      if (score <= _bestQuizScoreEnTa) return;
+      _bestQuizScoreEnTa = score;
+      notifyListeners();
+      await _persistInt(_bestQuizEnTaKey, score);
+    } else {
+      if (score <= _bestQuizScoreTaEn) return;
+      _bestQuizScoreTaEn = score;
+      notifyListeners();
+      await _persistInt(_bestQuizTaEnKey, score);
+    }
   }
 
   Future<void> toggleLearned(String id) async {

@@ -10,17 +10,26 @@ import 'pronunciation_control.dart';
 import 'translia_button.dart';
 import 'translia_card.dart';
 
-/// Interactive Tamil-to-English multiple-choice quiz with four labeled options
-/// (A–D), varied distractors, audio pronunciation, instant answer feedback,
-/// streak tracking, progress bar, and a completion summary with restart.
+/// Direction for Translia's bilingual multiple-choice translation quizzes.
+enum QuizDirection {
+  tamilToEnglish,
+  englishToTamil,
+}
+
+/// Interactive bilingual multiple-choice quiz with four labeled options (A–D),
+/// varied distractors, audio pronunciation, instant answer feedback, score &
+/// streak tracking, optional persisted best score, and a completion summary.
 class TamilEnglishQuiz extends StatefulWidget {
   const TamilEnglishQuiz({
     super.key,
     required this.entries,
     required this.allEntries,
     required this.pronunciationController,
+    this.direction = QuizDirection.tamilToEnglish,
     this.maxQuestions = 10,
+    this.bestScore = 0,
     this.onWordAnswered,
+    this.onQuizCompleted,
   });
 
   /// Pool of target words to quiz (e.g., full catalog or saved bookmarks).
@@ -30,8 +39,11 @@ class TamilEnglishQuiz extends StatefulWidget {
   final List<DictionaryEntry> allEntries;
 
   final PronunciationController pronunciationController;
+  final QuizDirection direction;
   final int maxQuestions;
+  final int bestScore;
   final void Function(DictionaryEntry entry, bool isCorrect)? onWordAnswered;
+  final void Function(int score, int total)? onQuizCompleted;
 
   @override
   State<TamilEnglishQuiz> createState() => _TamilEnglishQuizState();
@@ -49,7 +61,24 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
   int _bestStreak = 0;
   bool _completed = false;
 
+  bool get _isEnglishToTamil => widget.direction == QuizDirection.englishToTamil;
+
   int get _totalQuestions => math.min(widget.entries.length, widget.maxQuestions);
+
+  @override
+  void didUpdateWidget(covariant TamilEnglishQuiz oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.direction != widget.direction) {
+      _questionIndex = 0;
+      _roundSeed = 0;
+      _selectedOptionId = null;
+      _score = 0;
+      _answered = 0;
+      _streak = 0;
+      _bestStreak = 0;
+      _completed = false;
+    }
+  }
 
   /// Generates 4 unique, varied options (1 target + 3 distractors) rotated
   /// deterministically using [_questionIndex] and [_roundSeed].
@@ -62,8 +91,7 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
     final distractors = <DictionaryEntry>[];
 
     if (pool.isNotEmpty) {
-      final start =
-          ((questionIndex * 5) + (_roundSeed * 7)) % pool.length;
+      final start = ((questionIndex * 5) + (_roundSeed * 7)) % pool.length;
       final step = pool.length >= 7 ? 3 : 1;
       var cursor = start;
       var attempts = 0;
@@ -108,6 +136,7 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
     widget.pronunciationController.stop();
     if (_questionIndex + 1 >= _totalQuestions) {
       setState(() => _completed = true);
+      widget.onQuizCompleted?.call(_score, _answered);
       return;
     }
     setState(() {
@@ -148,14 +177,14 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
     }
 
     if (_completed) {
-      final accuracy = _answered == 0
-          ? 0
-          : ((_score / _answered) * 100).round();
+      final accuracy =
+          _answered == 0 ? 0 : ((_score / _answered) * 100).round();
       final praise = accuracy >= 80
           ? 'Excellent work! · அருமை!'
           : accuracy >= 50
               ? 'Good progress! · நன்று!'
               : 'Keep practicing! · தொடர்ந்து பயிற்சி செய்யுங்கள்!';
+      final best = math.max(widget.bestScore, _score);
 
       return TransliaCard(
         variant: TransliaCardVariant.elevated,
@@ -229,6 +258,15 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
                 ),
               ],
             ),
+            if (best > 0) ...[
+              AppSpacing.gapSm,
+              Text(
+                'Best Score: $best',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+            ],
             AppSpacing.gapLg,
             TransliaButton(
               label: 'Restart Quiz',
@@ -248,26 +286,47 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
     final options = _buildOptions(target, _questionIndex);
     final isAnswered = _selectedOptionId != null;
     final isLastQuestion = _questionIndex + 1 >= _totalQuestions;
-    final isCorrectSelection =
-        isAnswered && _selectedOptionId == target.id;
+    final isCorrectSelection = isAnswered && _selectedOptionId == target.id;
     final progress = (_questionIndex + (isAnswered ? 1 : 0)) / _totalQuestions;
+
+    final promptWord = _isEnglishToTamil ? target.english : target.tamil;
+    final promptPhonetic =
+        _isEnglishToTamil ? target.pronunciationEn : target.pronunciation;
+    final promptAudioLang = _isEnglishToTamil
+        ? PronunciationLanguage.english
+        : PronunciationLanguage.tamil;
+    final answerText = _isEnglishToTamil ? target.tamil : target.english;
+    final answerMeaning =
+        _isEnglishToTamil ? target.meaningTa : target.meaningEn;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Score, Streak & Question Counter
+        // Score, Streak, Best & Question Counter
         Row(
           children: [
-            LanguageBadge(label: 'Score: $_score / $_answered'),
-            if (_streak >= 2) ...[
-              AppSpacing.hGapXs,
-              LanguageBadge(
-                label: 'Streak: $_streak',
-                backgroundColor: custom.warningContainer,
-                foregroundColor: custom.warning,
+            Flexible(
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  LanguageBadge(label: 'Score: $_score / $_answered'),
+                  if (_streak >= 2)
+                    LanguageBadge(
+                      label: 'Streak: $_streak',
+                      backgroundColor: custom.warningContainer,
+                      foregroundColor: custom.warning,
+                    ),
+                  if (widget.bestScore > 0)
+                    LanguageBadge(
+                      label: 'Best: ${widget.bestScore}',
+                      backgroundColor: colors.secondaryContainer,
+                      foregroundColor: colors.secondary,
+                    ),
+                ],
               ),
-            ],
-            const Spacer(),
+            ),
+            AppSpacing.hGapXs,
             Text(
               'Question ${_questionIndex + 1} of $_totalQuestions',
               style: theme.textTheme.labelMedium,
@@ -285,7 +344,7 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
           ),
         ),
         AppSpacing.gapMd,
-        // Tamil Word Prompt Card
+        // Prompt Word Card
         TransliaCard(
           variant: TransliaCardVariant.filled,
           padding: AppSpacing.cardPadding,
@@ -298,7 +357,10 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xxs,
                       children: [
-                        const LanguageBadge(label: 'தமிழ் → EN', isTamil: true),
+                        LanguageBadge(
+                          label: _isEnglishToTamil ? 'EN → தமிழ்' : 'தமிழ் → EN',
+                          isTamil: true,
+                        ),
                         LanguageBadge(
                           label: target.level.label,
                           backgroundColor: colors.surface,
@@ -309,34 +371,43 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
                   ),
                   PronunciationIconButton(
                     controller: widget.pronunciationController,
-                    audioKey: 'quiz_ta_${target.id}',
-                    text: target.tamil,
-                    language: PronunciationLanguage.tamil,
+                    audioKey:
+                        'quiz_${_isEnglishToTamil ? 'en' : 'ta'}_${target.id}',
+                    text: promptWord,
+                    language: promptAudioLang,
                     size: 36,
                   ),
                 ],
               ),
               AppSpacing.gapMd,
               Text(
-                'Choose the matching translation',
+                _isEnglishToTamil
+                    ? 'Choose the Tamil translation'
+                    : 'Choose the matching translation',
                 style: theme.textTheme.labelMedium,
               ),
               AppSpacing.gapXs,
               Text(
-                target.tamil,
-                style: AppTypography.tamil(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  height: 1.38,
-                  color: colors.onSurface,
-                ),
+                promptWord,
+                style: _isEnglishToTamil
+                    ? theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      )
+                    : AppTypography.tamil(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w700,
+                        height: 1.38,
+                        color: colors.onSurface,
+                      ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 2),
-              Text(
-                target.pronunciation,
-                style: theme.textTheme.bodySmall,
-              ),
+              if (promptPhonetic.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  promptPhonetic,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
             ],
           ),
         ),
@@ -349,6 +420,7 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
               index < _optionLabels.length ? _optionLabels[index] : '';
           final isSelected = _selectedOptionId == option.id;
           final isCorrect = option.id == target.id;
+          final optionText = _isEnglishToTamil ? option.tamil : option.english;
 
           Color bg = colors.surface;
           Color border = custom.cardBorder;
@@ -406,10 +478,17 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
                     AppSpacing.hGapSm,
                     Expanded(
                       child: Text(
-                        option.english,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        optionText,
+                        style: _isEnglishToTamil
+                            ? AppTypography.tamil(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                height: 1.4,
+                                color: colors.onSurface,
+                              )
+                            : theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                       ),
                     ),
                     if (isAnswered && isCorrect)
@@ -483,18 +562,31 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
                         AppSpacing.gapXxs,
                         if (!isCorrectSelection) ...[
                           Text(
-                            'Correct answer: ${target.english}',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            'Correct answer: $answerText',
+                            style: _isEnglishToTamil
+                                ? AppTypography.tamil(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.4,
+                                    color: colors.onSurface,
+                                  )
+                                : theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                           ),
                           const SizedBox(height: 2),
                         ],
                         Text(
-                          target.meaningEn,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurface,
-                          ),
+                          answerMeaning,
+                          style: _isEnglishToTamil
+                              ? AppTypography.tamil(
+                                  fontSize: 13,
+                                  height: 1.45,
+                                  color: colors.onSurface,
+                                )
+                              : theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.onSurface,
+                                ),
                         ),
                       ],
                     ),

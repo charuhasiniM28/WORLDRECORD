@@ -36,6 +36,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   bool _revealed = false;
   // Default to Tamil word on front and English meaning on back.
   bool _tamilOnFront = true;
+  QuizDirection _quizDirection = QuizDirection.tamilToEnglish;
 
   @override
   void initState() {
@@ -222,11 +223,84 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         },
                       ),
                     ] else ...[
-                      TamilEnglishQuiz(
-                        entries: entries,
-                        allEntries: allEntries,
-                        pronunciationController: _pronunciation,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ChoiceChip(
+                              label: Center(
+                                child: Text(
+                                  'தமிழ் → EN',
+                                  style: AppTypography.tamil(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.25,
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                              ),
+                              selected:
+                                  _quizDirection == QuizDirection.tamilToEnglish,
+                              onSelected: (_) {
+                                _pronunciation.stop();
+                                setState(
+                                  () => _quizDirection =
+                                      QuizDirection.tamilToEnglish,
+                                );
+                              },
+                            ),
+                          ),
+                          AppSpacing.hGapSm,
+                          Expanded(
+                            child: ChoiceChip(
+                              label: Center(
+                                child: Text(
+                                  'EN → தமிழ்',
+                                  style: AppTypography.tamil(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.25,
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                              ),
+                              selected:
+                                  _quizDirection == QuizDirection.englishToTamil,
+                              onSelected: (_) {
+                                _pronunciation.stop();
+                                setState(
+                                  () => _quizDirection =
+                                      QuizDirection.englishToTamil,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
+                      AppSpacing.gapMd,
+                      if (_quizDirection == QuizDirection.englishToTamil)
+                        EnglishTamilQuiz(
+                          entries: entries,
+                          allEntries: allEntries,
+                          pronunciationController: _pronunciation,
+                          bestScore: widget.controller.bestQuizScoreEnTa,
+                          onQuizCompleted: (score, _) => widget.controller
+                              .recordQuizScore(
+                            englishToTamil: true,
+                            score: score,
+                          ),
+                        )
+                      else
+                        TamilEnglishQuiz(
+                          entries: entries,
+                          allEntries: allEntries,
+                          pronunciationController: _pronunciation,
+                          bestScore: widget.controller.bestQuizScoreTaEn,
+                          onQuizCompleted: (score, _) => widget.controller
+                              .recordQuizScore(
+                            englishToTamil: false,
+                            score: score,
+                          ),
+                        ),
                     ],
                   ],
                 ),

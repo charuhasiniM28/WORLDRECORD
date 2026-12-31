@@ -1,4 +1,5 @@
 export 'bilingual_flashcard.dart';
+export 'english_tamil_quiz.dart';
 export 'language_badge.dart';
 export 'onboarding_illustration.dart';
 export 'pronunciation_control.dart';

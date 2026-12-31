@@ -304,5 +304,26 @@ void main() {
       expect(reloaded.bookmarkedEntries, isEmpty);
       expect(reloaded.stats.savedWords, 0);
     });
+
+    test('persists best quiz scores independently for both directions',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      expect(controller.bestQuizScoreTaEn, 0);
+      expect(controller.bestQuizScoreEnTa, 0);
+
+      await controller.recordQuizScore(englishToTamil: true, score: 7);
+      await controller.recordQuizScore(englishToTamil: true, score: 4); // ignored
+      await controller.recordQuizScore(englishToTamil: false, score: 9);
+
+      expect(controller.bestQuizScoreEnTa, 7);
+      expect(controller.bestQuizScoreTaEn, 9);
+
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.bestQuizScoreEnTa, 7);
+      expect(reloaded.bestQuizScoreTaEn, 9);
+    });
   });
 }

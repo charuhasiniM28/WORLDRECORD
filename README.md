@@ -160,7 +160,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
-| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`** (Tamil word front ↔ English meaning back) and **`TamilEnglishQuiz`** (4-option `A–D` Tamil → English multiple-choice quiz with instant feedback, streak tracking, results summary & restart) |
+| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`** (Tamil word front ↔ English meaning back) and **bilingual Quick Quiz** switching between **`TamilEnglishQuiz`** (`தமிழ் → EN`) and **`EnglishTamilQuiz`** (`EN → தமிழ்`) with 4 `A–D` options, instant feedback, streak & persisted best-score tracking |
 | **Saved** | `SavedScreen` | Revisit banner with **`Review`** flashcard/quiz launch, live `NavigationBar` count badge, Tamil/English search, review-status & level filters, **Sort (`Default` / `A–Z` / `Category`)**, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
@@ -278,6 +278,16 @@ A dedicated **`TamilEnglishQuiz`** widget (`lib/widgets/tamil_english_quiz.dart`
 
 ---
 
+## English → Tamil Translation Quiz
+
+A dedicated **`EnglishTamilQuiz`** widget (`lib/widgets/english_tamil_quiz.dart`, powered by the shared `QuizDirection.englishToTamil` engine) available right inside **`PracticeScreen → Quick Quiz`** via the **`தமிழ் → EN` / `EN → தமிழ்`** toggle:
+
+- **English Question + Audio:** Displays the English word, IPA phonetic pronunciation, `EN → தமிழ்` & level badges, and an inline **Play/Pause** English audio button.
+- **Four Tamil Options (`A`–`D`):** Rotates 3 distinct Tamil distractors from the catalog and moves the correct Tamil translation across `A`–`D`.
+- **Instant Answer Feedback & Score Tracking:** Highlights correct/wrong selections immediately with the Tamil meaning, tracks live **`Score: X / Y`**, **`Streak: N`**, and **persisted best scores** per quiz direction (`translia_best_quiz_ta_en` and `translia_best_quiz_en_ta` in `shared_preferences`), finishing with a results summary and **`Restart Quiz`**.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -362,6 +372,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   └── validators.dart     # Name, email, password & confirm validators
 │   │   ├── widgets/                # Reusable design system widgets
 │   │   │   ├── bilingual_flashcard.dart # 3D Y-axis flip Tamil ↔ English flashcard
+│   │   │   ├── english_tamil_quiz.dart # 4-option English → Tamil MCQ quiz
 │   │   │   ├── language_badge.dart # EN / TA pill badge
 │   │   │   ├── onboarding_illustration.dart # Vector dictionary feature illustrations
 │   │   │   ├── pronunciation_control.dart # Play/Pause/Stop pronunciation widgets
@@ -433,7 +444,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (50 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (52 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

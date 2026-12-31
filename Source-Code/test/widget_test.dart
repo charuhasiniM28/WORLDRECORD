@@ -1122,6 +1122,83 @@ void main() {
     learning.dispose();
   });
 
+  testWidgets(
+      'English to Tamil quiz shows English question, four Tamil options, feedback, and score tracking',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final learning = LearningController();
+    await learning.initialize();
+    final fakeEngine = _WidgetFakePronunciationEngine();
+    final pronunciation = PronunciationController(engine: fakeEngine);
+    final entries = DictionaryEntry.samples.take(2).toList();
+    int? completedScore;
+    int? completedTotal;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: EnglishTamilQuiz(
+              entries: entries,
+              allEntries: DictionaryEntry.samples,
+              pronunciationController: pronunciation,
+              bestScore: 1,
+              onQuizCompleted: (score, total) {
+                completedScore = score;
+                completedTotal = total;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Question 1: English word "Serenity" with 4 labeled Tamil options (A–D)
+    expect(find.byType(EnglishTamilQuiz), findsOneWidget);
+    expect(find.text('EN → தமிழ்'), findsOneWidget);
+    expect(find.text('Choose the Tamil translation'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+    expect(find.text('Best: 1'), findsOneWidget);
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('C'), findsOneWidget);
+    expect(find.text('D'), findsOneWidget);
+
+    // Select correct Tamil answer ("அமைதி") -> instant positive feedback
+    await tester.tap(find.text('அமைதி'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct! · சரியான பதில்!'), findsOneWidget);
+    expect(find.text('Score: 1 / 1'), findsOneWidget);
+
+    // Advance to Question 2 ("Bridge" -> "பாலம்")
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bridge'), findsOneWidget);
+
+    await tester.tap(find.text('பாலம்'));
+    await tester.pumpAndSettle();
+    expect(find.text('Streak: 2'), findsOneWidget);
+    expect(find.text('Score: 2 / 2'), findsOneWidget);
+
+    // View final results summary and confirm callback fired with 2 / 2
+    await tester.tap(find.text('View Results'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quiz Complete · வினாடி வினா முடிந்தது'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('Best Score: 2'), findsOneWidget);
+    expect(completedScore, 2);
+    expect(completedTotal, 2);
+
+    pronunciation.dispose();
+    learning.dispose();
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(
