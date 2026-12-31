@@ -75,6 +75,10 @@ class LearningController extends ChangeNotifier {
   bool isBookmarked(String id) => _bookmarkedIds.contains(id);
   bool isLearned(String id) => _learnedIds.contains(id);
 
+  /// Returns all bookmarked dictionary entries in catalog order.
+  List<DictionaryEntry> get bookmarkedEntries =>
+      _entries.where((entry) => _bookmarkedIds.contains(entry.id)).toList();
+
   LearningStats get stats => LearningStats(
         wordsLearned: _learnedIds.length,
         streakDays: _streakDays,
@@ -303,6 +307,25 @@ class LearningController extends ChangeNotifier {
     }
     notifyListeners();
     await _persistStringList(_bookmarksKey, _bookmarkedIds.toList());
+  }
+
+  Future<void> addBookmark(String id) async {
+    if (!_bookmarkedIds.add(id)) return;
+    notifyListeners();
+    await _persistStringList(_bookmarksKey, _bookmarkedIds.toList());
+  }
+
+  Future<void> removeBookmark(String id) async {
+    if (!_bookmarkedIds.remove(id)) return;
+    notifyListeners();
+    await _persistStringList(_bookmarksKey, _bookmarkedIds.toList());
+  }
+
+  Future<void> clearBookmarks() async {
+    if (_bookmarkedIds.isEmpty) return;
+    _bookmarkedIds.clear();
+    notifyListeners();
+    await _persistStringList(_bookmarksKey, const <String>[]);
   }
 
   Future<void> toggleLearned(String id) async {

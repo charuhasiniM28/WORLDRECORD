@@ -844,6 +844,68 @@ void main() {
     );
   });
 
+  testWidgets(
+      'Bookmark feature saves words, filters Saved list, supports Undo remove and Clear All',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Dictionary and bookmark 'Serenity'
+    await tester.tap(find.text('Dictionary'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark word').first);
+    await tester.pumpAndSettle();
+
+    // Switch to Saved tab — shows both default 'Bridge' and newly saved 'Serenity'
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 saved'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+    expect(find.text('Bridge'), findsOneWidget);
+
+    // Filter saved words
+    await tester.enterText(find.byType(TextField), 'Serenity');
+    await tester.pumpAndSettle();
+    expect(find.text('Serenity'), findsWidgets);
+    expect(find.text('Bridge'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear saved filter'));
+    await tester.pumpAndSettle();
+
+    // Remove bookmark and Undo via snackbar
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 saved'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 saved'), findsOneWidget);
+
+    // Clear All via confirmation dialog
+    await tester.tap(find.byTooltip('Clear all saved words'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear all saved words?'), findsOneWidget);
+    await tester.tap(find.text('Clear All'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 saved'), findsOneWidget);
+    expect(find.text('No saved words yet'), findsOneWidget);
+    expect(find.text('Browse Dictionary'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

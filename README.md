@@ -161,7 +161,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
 | **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + bilingual example preview + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
-| **Saved** | `SavedScreen` | Bookmarked words list with live count badge, quick unbookmark, and empty-state link to Dictionary |
+| **Saved** | `SavedScreen` | Bookmarked favorites with live `NavigationBar` count badge, search & level filter, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
 ---
@@ -242,6 +242,17 @@ A unified persisted history section (`lib/widgets/recent_searches_section.dart`)
 - **Combined Tamil & English History:** Captures lookups from the Home search bar (auto-detecting Tamil Unicode `[\u0B80-\u0BFF]` to tag direction), `EnglishToTamilSearchScreen`, and `TamilToEnglishSearchScreen` under `translia_recent_searches_history` (up to 10 most recent, case-insensitively deduplicated).
 - **Instant Quick Access:** Displays each searched term with its `EN → TA` / `TA → EN` direction badge and matched translation preview. Tapping an exact match opens **`WordDetailScreen`** directly; partial queries open the matching directional search screen pre-filled with the term.
 - **Manage History:** Includes a subtle empty state, per-item **`×`** removal, and a **`Clear All`** action.
+
+---
+
+## Bookmarks & Saved Words
+
+Full offline favorites management backed by `LearningController` (`translia_bookmarked_words` in `shared_preferences`) and **`SavedScreen`** (`lib/screens/saved_screen.dart`):
+
+- **Save & Remove Everywhere:** Toggle bookmarks from `HomeScreen`, `DictionaryScreen`, `WordDetailScreen`, `EnglishToTamilSearchScreen`, `TamilToEnglishSearchScreen`, `CategoryWordsScreen`, and `LevelWordsScreen` using `toggleBookmark`, `addBookmark`, `removeBookmark`, and `clearBookmarks`.
+- **Live Navigation Badge:** The **Saved** tab icon in `MainShell` displays a live Material 3 count `Badge` whenever favorites are saved.
+- **Filter, Listen & Manage:** `SavedScreen` supports live Tamil/English search, **level filter chips** (`All`, `Beginner`, `Intermediate`, `Advanced`), **Play/Pause** pronunciation buttons, swipe-to-remove (`Dismissible`) or tap-to-remove with an **`Undo`** snackbar, and a **`Clear All`** confirmation dialog.
+- **Empty State:** Friendly prompt with a **`Browse Dictionary`** button when no words are saved.
 
 ---
 
@@ -398,7 +409,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (45 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (47 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

@@ -272,5 +272,37 @@ void main() {
       await reloaded.clearAllRecentSearches();
       expect(reloaded.recentSearches, isEmpty);
     });
+
+    test('supports add, remove, clear, and persistence for bookmarks',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      // Default bookmark is 'bridge'
+      expect(controller.bookmarkedEntries.map((e) => e.id), ['bridge']);
+
+      await controller.addBookmark('serenity');
+      await controller.addBookmark('serenity'); // idempotent
+      expect(
+        controller.bookmarkedEntries.map((e) => e.id),
+        containsAll(['bridge', 'serenity']),
+      );
+      expect(controller.stats.savedWords, 2);
+
+      // Remove one bookmark
+      await controller.removeBookmark('bridge');
+      expect(controller.isBookmarked('bridge'), isFalse);
+      expect(controller.stats.savedWords, 1);
+
+      // Persists across instances
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.bookmarkedEntries.map((e) => e.id), ['serenity']);
+
+      // Clear all bookmarks
+      await reloaded.clearBookmarks();
+      expect(reloaded.bookmarkedEntries, isEmpty);
+      expect(reloaded.stats.savedWords, 0);
+    });
   });
 }
