@@ -5,16 +5,19 @@ import '../utils/validators.dart';
 import '../widgets/widgets.dart';
 
 /// Bilingual registration screen with name, email, password, and confirm
-/// password validation, visibility toggles, and navigation back to login.
+/// password validation, visibility toggles, and inline auth error feedback.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
-    required this.onRegisterSuccess,
+    required this.onRegister,
     this.onBackToLogin,
     this.onToggleTheme,
   });
 
-  final void Function(String name, String email) onRegisterSuccess;
+  /// Registers a new account and returns an error message on failure,
+  /// or `null` when registration succeeds.
+  final Future<String?> Function(String name, String email, String password)
+      onRegister;
   final VoidCallback? onBackToLogin;
   final VoidCallback? onToggleTheme;
 
@@ -33,6 +36,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirmPassword = true;
   bool _isSubmitting = false;
   bool _hasAttemptedSubmit = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -43,22 +47,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  void _clearAuthError() {
+    if (_authError != null) {
+      setState(() => _authError = null);
+    }
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    setState(() => _hasAttemptedSubmit = true);
+    setState(() {
+      _hasAttemptedSubmit = true;
+      _authError = null;
+    });
 
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (!mounted) return;
-
-    setState(() => _isSubmitting = false);
-    widget.onRegisterSuccess(
+    final error = await widget.onRegister(
       _nameController.text.trim(),
       _emailController.text.trim(),
+      _passwordController.text,
     );
+    if (!mounted) return;
+
+    setState(() {
+      _isSubmitting = false;
+      _authError = error;
+    });
   }
 
   @override
@@ -136,6 +152,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            if (_authError != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                decoration: BoxDecoration(
+                                  color: colors.errorContainer,
+                                  borderRadius: AppSpacing.borderSm,
+                                  border: Border.all(
+                                    color: colors.error.withValues(alpha: 0.35),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline_rounded,
+                                      color: colors.error,
+                                      size: AppSpacing.iconMd,
+                                    ),
+                                    AppSpacing.hGapXs,
+                                    Expanded(
+                                      child: Text(
+                                        _authError!,
+                                        style: theme.textTheme.bodySmall?.copyWith(
+                                          color: colors.onErrorContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              AppSpacing.gapMd,
+                            ],
                             Text(
                               'Full name',
                               style: theme.textTheme.labelLarge,
@@ -146,6 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.name],
+                              onChanged: (_) => _clearAuthError(),
                               validator: Validators.name,
                               decoration: const InputDecoration(
                                 hintText: 'Your full name',
@@ -164,6 +213,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.email],
                               autocorrect: false,
+                              onChanged: (_) => _clearAuthError(),
                               validator: Validators.email,
                               decoration: const InputDecoration(
                                 hintText: 'you@example.com',
@@ -182,6 +232,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.newPassword],
                               onChanged: (_) {
+                                _clearAuthError();
                                 if (_hasAttemptedSubmit) {
                                   _formKey.currentState?.validate();
                                 }
@@ -274,7 +325,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ],
                   AppSpacing.gapXs,
                   Text(
-                    'Local demo mode — account details are validated on device without a remote server.',
+                    'Local offline authentication — passwords are salted SHA-256 hashed and stored only on device.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: custom.mutedText,
                     ),

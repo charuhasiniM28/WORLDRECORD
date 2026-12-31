@@ -4,6 +4,18 @@ abstract final class Validators {
     r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
   );
 
+  /// Validates that a user's full name is non-empty and at least 2 characters.
+  static String? name(String? value, {int minLength = 2}) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Please enter your name.';
+    }
+    if (trimmed.length < minLength) {
+      return 'Name must be at least $minLength characters.';
+    }
+    return null;
+  }
+
   /// Validates that an email address is non-empty and properly formatted.
   static String? email(String? value) {
     final trimmed = value?.trim() ?? '';
@@ -24,6 +36,18 @@ abstract final class Validators {
     }
     if (raw.length < minLength) {
       return 'Password must be at least $minLength characters.';
+    }
+    return null;
+  }
+
+  /// Validates that confirm password is non-empty and matches [password].
+  static String? confirmPassword(String? value, String password) {
+    final raw = value ?? '';
+    if (raw.isEmpty) {
+      return 'Please confirm your password.';
+    }
+    if (raw != password) {
+      return 'Passwords do not match.';
     }
     return null;
   }

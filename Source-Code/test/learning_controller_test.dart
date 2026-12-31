@@ -1,0 +1,85 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:translia/models/dictionary_entry.dart';
+import 'package:translia/providers/learning_controller.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  group('DictionaryEntry', () {
+    test('matches English, Tamil, and meaning queries', () {
+      const entry = DictionaryEntry(
+        id: 'bridge',
+        english: 'Bridge',
+        tamil: 'பாலம்',
+        pronunciation: '/paa-lam/',
+        partOfSpeech: 'noun',
+        meaningEn: 'A link connecting two sides.',
+        meaningTa: 'இரு பக்கங்களை இணைக்கும் வழி.',
+        exampleEn: 'Language acts as a bridge.',
+        exampleTa: 'மொழி பாலமாகச் செயல்படுகிறது.',
+        category: 'Everyday',
+      );
+
+      expect(entry.matchesQuery('bridge'), isTrue);
+      expect(entry.matchesQuery('பாலம்'), isTrue);
+      expect(entry.matchesQuery('connecting'), isTrue);
+      expect(entry.matchesQuery('mountain'), isFalse);
+    });
+
+    test('wordOfTheDay picks deterministically per calendar date', () {
+      final first = DictionaryEntry.wordOfTheDay(date: DateTime(2026, 12, 31));
+      final sameDay = DictionaryEntry.wordOfTheDay(date: DateTime(2026, 12, 31));
+      final nextDay = DictionaryEntry.wordOfTheDay(date: DateTime(2027, 1, 1));
+
+      expect(first.id, sameDay.id);
+      expect(nextDay.id, isNot(equals(first.id)));
+    });
+  });
+
+  group('LearningController', () {
+    test('persists language direction, bookmarks, learned words, and searches',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      expect(controller.direction, LanguageDirection.englishToTamil);
+      final initialSaved = controller.stats.savedWords;
+      final initialLearned = controller.stats.wordsLearned;
+
+      await controller.setDirection(LanguageDirection.tamilToEnglish);
+      await controller.toggleBookmark('wisdom');
+      await controller.toggleLearned('wisdom');
+      await controller.recordSearch('wisdom');
+
+      expect(controller.direction, LanguageDirection.tamilToEnglish);
+      expect(controller.isBookmarked('wisdom'), isTrue);
+      expect(controller.isLearned('wisdom'), isTrue);
+      expect(controller.stats.savedWords, initialSaved + 1);
+      expect(controller.stats.wordsLearned, initialLearned + 1);
+      expect(controller.stats.searchesToday, 1);
+
+      // Verify state restores in a fresh controller instance
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.direction, LanguageDirection.tamilToEnglish);
+      expect(reloaded.isBookmarked('wisdom'), isTrue);
+      expect(reloaded.isLearned('wisdom'), isTrue);
+      expect(reloaded.stats.searchesToday, 1);
+    });
+
+    test('filters search results live and clears cleanly', () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      controller.updateSearchQuery('ஒளி');
+      expect(controller.searchResults.map((e) => e.id), contains('light'));
+
+      controller.clearSearch();
+      expect(controller.searchResults, isEmpty);
+    });
+  });
+}

@@ -1,13 +1,351 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:translia/app.dart';
+import 'package:translia/models/dictionary_entry.dart';
+import 'package:translia/services/auth_service.dart';
+import 'package:translia/widgets/widgets.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
+  testWidgets('Splash screen displays branding and navigates to onboarding',
+      (tester) async {
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showOnboarding: true,
+        showLogin: false,
+        splashDuration: Duration(milliseconds: 500),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(TransliaLogo), findsOneWidget);
+    expect(find.text('Translia'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('தமிழ்'), findsOneWidget);
+    expect(find.text('Loading Translia · தயாராகிறது...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Instant Tamil–English Lookup'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding supports Next, Back, and Get Started navigation',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: true,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Instant Tamil–English Lookup'), findsOneWidget);
+    expect(find.text('Skip · தவிர்'), findsOneWidget);
+    expect(find.text('Back'), findsNothing);
+
+    await tester.tap(find.text('Next · அடுத்து'));
+    await tester.pumpAndSettle();
+    expect(find.text('Examples & Pronunciation'), findsOneWidget);
+    expect(find.text('Back'), findsOneWidget);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Instant Tamil–English Lookup'), findsOneWidget);
+
+    await tester.tap(find.text('Next · அடுத்து'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next · அடுத்து'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks & Offline Access'), findsOneWidget);
+    expect(find.text('Skip · தவிர்'), findsNothing);
+
+    await tester.tap(find.text('Get Started · தொடங்கு'));
+    await tester.pumpAndSettle();
+    expect(find.text('Language Options'), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('has_completed_onboarding'), isTrue);
+  });
+
+  testWidgets('Onboarding Skip navigates straight to home dashboard',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: true,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Skip · தவிர்'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning Statistics'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Login validates inputs, shows auth error, toggles visibility, signs in, and logs out',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const authService = AuthService();
+    await authService.register(
+      name: 'Hasini',
+      email: 'hello@translia.app',
+      password: 'secret123',
+    );
+    await authService.logout();
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign In · உள்நுழை'));
+    await tester.pump();
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'invalid-email');
+    await tester.enterText(fields.at(1), '123');
+    await tester.pump();
+    expect(find.text('Please enter a valid email address.'), findsOneWidget);
+    expect(find.text('Password must be at least 6 characters.'), findsOneWidget);
+
+    final passwordFieldBefore = tester.widget<EditableText>(find.descendant(
+      of: fields.at(1),
+      matching: find.byType(EditableText),
+    ));
+    expect(passwordFieldBefore.obscureText, isTrue);
+
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    final passwordFieldAfter = tester.widget<EditableText>(find.descendant(
+      of: fields.at(1),
+      matching: find.byType(EditableText),
+    ));
+    expect(passwordFieldAfter.obscureText, isFalse);
+
+    await tester.tap(find.byTooltip('Hide password'));
+    await tester.pump();
+
+    await tester.enterText(fields.at(0), 'hello@translia.app');
+    await tester.enterText(fields.at(1), 'wrongpass');
+    await tester.tap(find.text('Sign In · உள்நுழை'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Invalid email or password.'), findsOneWidget);
+
+    await tester.enterText(fields.at(1), 'secret123');
+    await tester.tap(find.text('Sign In · உள்நுழை'));
+    await tester.pumpAndSettle();
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.textContaining('Hasini'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Logout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(await authService.restoreSession(), isNull);
+  });
+
+  testWidgets(
+      'Registration validates fields, handles duplicate email, and signs in',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const authService = AuthService();
+    await authService.register(
+      name: 'Existing',
+      email: 'taken@translia.app',
+      password: 'password123',
+    );
+    await authService.logout();
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create account'), findsOneWidget);
+
+    await tester.tap(find.text('Create Account · பதிவு செய்'));
+    await tester.pump();
+    expect(find.text('Please enter your name.'), findsOneWidget);
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+    expect(find.text('Please confirm your password.'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'A');
+    await tester.enterText(fields.at(1), 'bad-email');
+    await tester.enterText(fields.at(2), '123456');
+    await tester.enterText(fields.at(3), '654321');
+    await tester.pump();
+    expect(find.text('Name must be at least 2 characters.'), findsOneWidget);
+    expect(find.text('Please enter a valid email address.'), findsOneWidget);
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Show confirm password'));
+    await tester.pump();
+    final confirmEditable = tester.widget<EditableText>(find.descendant(
+      of: fields.at(3),
+      matching: find.byType(EditableText),
+    ));
+    expect(confirmEditable.obscureText, isFalse);
+
+    await tester.enterText(fields.at(0), 'Hasini');
+    await tester.enterText(fields.at(1), 'taken@translia.app');
+    await tester.enterText(fields.at(2), 'secret123');
+    await tester.enterText(fields.at(3), 'secret123');
+    await tester.pump();
+    await tester.tap(find.text('Create Account · பதிவு செய்'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      find.text('An account with this email already exists. Please sign in.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(fields.at(1), 'hasini@translia.app');
+    await tester.pump();
+    await tester.tap(find.text('Create Account · பதிவு செய்'));
+    await tester.pumpAndSettle();
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.textContaining('Hasini'), findsOneWidget);
+    expect(await authService.restoreSession(), isNotNull);
+  });
+
+  testWidgets('Login Continue as Guest creates guest session', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Learning Statistics'), findsOneWidget);
+  });
+
+  testWidgets('Home dashboard supports search, language switch, and daily word',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final dailyWord = DictionaryEntry.wordOfTheDay();
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Language Options'), findsOneWidget);
+    expect(find.text('Word of the Day · இன்றைய சொல்'), findsOneWidget);
+    expect(find.text(dailyWord.english), findsOneWidget);
+    expect(find.text('Learning Statistics'), findsOneWidget);
+    expect(find.text('Daily Learning Goal'), findsOneWidget);
+    expect(find.text('Words Learned'), findsOneWidget);
+    expect(find.text('Day Streak'), findsOneWidget);
+    expect(find.text('Saved Words'), findsOneWidget);
+    expect(find.text('Searches Today'), findsOneWidget);
+
+    // Switch language direction to Tamil -> English
+    await tester.tap(find.text('TA → EN'));
+    await tester.pumpAndSettle();
+    expect(find.text('தமிழ் அல்லது ஆங்கில சொல் தேடு...'), findsOneWidget);
+
+    // Instant search filters words live
+    await tester.enterText(find.byType(TextField), 'courage');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('1 matching word'), findsOneWidget);
+    expect(find.text('துணிவு'), findsOneWidget);
+
+    // Clear search
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 matching word'), findsNothing);
+  });
+
+  testWidgets('Theme toggle switches between light and dark modes',
+      (tester) async {
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('Switch to dark mode'), findsOneWidget);
+    await tester.tap(find.byTooltip('Switch to dark mode'));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Switch to light mode'), findsOneWidget);
   });
 }

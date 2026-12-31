@@ -1,0 +1,153 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/dictionary_entry.dart';
+import '../models/learning_stats.dart';
+
+/// Holds Translia's home dashboard state: language direction, instant search,
+/// daily word, bookmarks, learned words, and persisted learning statistics.
+class LearningController extends ChangeNotifier {
+  LearningController({List<DictionaryEntry>? entries})
+      : _entries = entries ?? DictionaryEntry.samples;
+
+  static const String _directionKey = 'translia_language_direction';
+  static const String _bookmarksKey = 'translia_bookmarked_words';
+  static const String _learnedKey = 'translia_learned_words';
+  static const String _searchesKey = 'translia_searches_today';
+  static const String _streakKey = 'translia_streak_days';
+
+  final List<DictionaryEntry> _entries;
+
+  LanguageDirection _direction = LanguageDirection.englishToTamil;
+  String _searchQuery = '';
+  final Set<String> _bookmarkedIds = <String>{'bridge'};
+  final Set<String> _learnedIds = <String>{'light', 'gratitude'};
+  int _searchesToday = 0;
+  int _streakDays = 1;
+  bool _isInitialized = false;
+
+  LanguageDirection get direction => _direction;
+  String get searchQuery => _searchQuery;
+  bool get isInitialized => _isInitialized;
+  List<DictionaryEntry> get entries => List.unmodifiable(_entries);
+
+  DictionaryEntry get dailyWord =>
+      DictionaryEntry.wordOfTheDay(entries: _entries);
+
+  List<DictionaryEntry> get searchResults {
+    final trimmed = _searchQuery.trim();
+    if (trimmed.isEmpty) return const <DictionaryEntry>[];
+    return _entries.where((entry) => entry.matchesQuery(trimmed)).toList();
+  }
+
+  bool isBookmarked(String id) => _bookmarkedIds.contains(id);
+  bool isLearned(String id) => _learnedIds.contains(id);
+
+  LearningStats get stats => LearningStats(
+        wordsLearned: _learnedIds.length,
+        streakDays: _streakDays,
+        savedWords: _bookmarkedIds.length,
+        searchesToday: _searchesToday,
+      );
+
+  /// Loads saved dashboard state from [SharedPreferences].
+  Future<void> initialize() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedDir = prefs.getString(_directionKey);
+      if (savedDir == LanguageDirection.tamilToEnglish.name) {
+        _direction = LanguageDirection.tamilToEnglish;
+      } else {
+        _direction = LanguageDirection.englishToTamil;
+      }
+
+      final savedBookmarks = prefs.getStringList(_bookmarksKey);
+      if (savedBookmarks != null) {
+        _bookmarkedIds
+          ..clear()
+          ..addAll(savedBookmarks);
+      }
+
+      final savedLearned = prefs.getStringList(_learnedKey);
+      if (savedLearned != null) {
+        _learnedIds
+          ..clear()
+          ..addAll(savedLearned);
+      }
+
+      _searchesToday = prefs.getInt(_searchesKey) ?? 0;
+      _streakDays = prefs.getInt(_streakKey) ?? 1;
+    } catch (_) {
+      // Keep sensible offline defaults if storage is unavailable.
+    } finally {
+      _isInitialized = true;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setDirection(LanguageDirection direction) async {
+    if (_direction == direction) return;
+    _direction = direction;
+    notifyListeners();
+    await _persistString(_directionKey, direction.name);
+  }
+
+  void updateSearchQuery(String query) {
+    if (_searchQuery == query) return;
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  Future<void> recordSearch(String query) async {
+    final trimmed = query.trim();
+    _searchQuery = trimmed;
+    if (trimmed.isNotEmpty) {
+      _searchesToday += 1;
+      await _persistInt(_searchesKey, _searchesToday);
+    }
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    if (_searchQuery.isEmpty) return;
+    _searchQuery = '';
+    notifyListeners();
+  }
+
+  Future<void> toggleBookmark(String id) async {
+    if (!_bookmarkedIds.remove(id)) {
+      _bookmarkedIds.add(id);
+    }
+    notifyListeners();
+    await _persistStringList(_bookmarksKey, _bookmarkedIds.toList());
+  }
+
+  Future<void> toggleLearned(String id) async {
+    if (!_learnedIds.remove(id)) {
+      _learnedIds.add(id);
+    }
+    notifyListeners();
+    await _persistStringList(_learnedKey, _learnedIds.toList());
+  }
+
+  Future<void> _persistString(String key, String value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, value);
+    } catch (_) {}
+  }
+
+  Future<void> _persistInt(String key, int value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(key, value);
+    } catch (_) {}
+  }
+
+  Future<void> _persistStringList(String key, List<String> value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(key, value);
+    } catch (_) {}
+  }
+}

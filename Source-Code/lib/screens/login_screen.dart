@@ -5,16 +5,20 @@ import '../utils/validators.dart';
 import '../widgets/widgets.dart';
 
 /// Bilingual login screen with email/password inputs, password visibility
-/// toggle, client-side validation, and optional guest entry.
+/// toggle, client-side validation, inline auth errors, and guest entry.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
-    required this.onLoginSuccess,
+    required this.onLogin,
+    this.onCreateAccount,
     this.onContinueAsGuest,
     this.onToggleTheme,
   });
 
-  final ValueChanged<String> onLoginSuccess;
+  /// Authenticates credentials and returns an error message on failure,
+  /// or `null` when login succeeds.
+  final Future<String?> Function(String email, String password) onLogin;
+  final VoidCallback? onCreateAccount;
   final VoidCallback? onContinueAsGuest;
   final VoidCallback? onToggleTheme;
 
@@ -30,6 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _isSubmitting = false;
   bool _hasAttemptedSubmit = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -42,19 +47,33 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _obscurePassword = !_obscurePassword);
   }
 
+  void _clearAuthError() {
+    if (_authError != null) {
+      setState(() => _authError = null);
+    }
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    setState(() => _hasAttemptedSubmit = true);
+    setState(() {
+      _hasAttemptedSubmit = true;
+      _authError = null;
+    });
 
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
     setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+    final error = await widget.onLogin(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
     if (!mounted) return;
 
-    setState(() => _isSubmitting = false);
-    widget.onLoginSuccess(_emailController.text.trim());
+    setState(() {
+      _isSubmitting = false;
+      _authError = error;
+    });
   }
 
   void _showDemoMessage(String message) {
@@ -138,6 +157,38 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            if (_authError != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                decoration: BoxDecoration(
+                                  color: colors.errorContainer,
+                                  borderRadius: AppSpacing.borderSm,
+                                  border: Border.all(
+                                    color: colors.error.withValues(alpha: 0.35),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline_rounded,
+                                      color: colors.error,
+                                      size: AppSpacing.iconMd,
+                                    ),
+                                    AppSpacing.hGapXs,
+                                    Expanded(
+                                      child: Text(
+                                        _authError!,
+                                        style: theme.textTheme.bodySmall?.copyWith(
+                                          color: colors.onErrorContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              AppSpacing.gapMd,
+                            ],
                             Text(
                               'Email address',
                               style: theme.textTheme.labelLarge,
@@ -149,6 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.email],
                               autocorrect: false,
+                              onChanged: (_) => _clearAuthError(),
                               validator: Validators.email,
                               decoration: const InputDecoration(
                                 hintText: 'you@example.com',
@@ -166,6 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               obscureText: _obscurePassword,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.password],
+                              onChanged: (_) => _clearAuthError(),
                               onFieldSubmitted: (_) => _submit(),
                               validator: Validators.password,
                               decoration: InputDecoration(
@@ -189,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               alignment: Alignment.centerRight,
                               child: TextButton(
                                 onPressed: () => _showDemoMessage(
-                                  'Password reset is not connected yet (local demo).',
+                                  'Password reset is not connected yet (local auth).',
                                 ),
                                 child: const Text('Forgot password?'),
                               ),
@@ -208,8 +261,25 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  if (widget.onContinueAsGuest != null) ...[
+                  if (widget.onCreateAccount != null) ...[
                     AppSpacing.gapMd,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          "Don't have an account?",
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        TextButton(
+                          onPressed: widget.onCreateAccount,
+                          child: const Text('Create Account'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (widget.onContinueAsGuest != null) ...[
+                    AppSpacing.gapXs,
                     TransliaButton(
                       label: 'Continue as Guest',
                       variant: TransliaButtonVariant.ghost,
@@ -219,7 +289,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                   AppSpacing.gapSm,
                   Text(
-                    'Local demo mode — authentication is validated on device without a remote server.',
+                    'Local offline authentication — passwords are salted SHA-256 hashed and sessions persist on device.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: custom.mutedText,
                     ),

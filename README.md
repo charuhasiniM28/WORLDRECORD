@@ -1,40 +1,16 @@
-# <App Name>
+# Translia
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Platform:** Android & Web (Flutter)  
+> **Package Name:** `translia` (`com.example.translia`)  
+> **Version:** `1.0.0+1`  
+> **Status:** In Progress (Design system, splash, onboarding, auth & home dashboard complete)
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
-
----
-
-## Outcome
-
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+Translia is a Flutter application scaffolded with a clean, modular architecture, a branded animated splash screen, bilingual Tamil–English dictionary onboarding screens, offline-first local authentication with session management, an interactive home dashboard, and a modern Material 3 design system tailored for **English and Tamil** interfaces.  
+This repository currently contains the project foundation, custom `TransliaLogo` emblem, smooth animated `SplashScreen`, 3-slide `OnboardingScreen`, `AuthService` + `AuthController` (salted SHA-256 hashing, session restore/expiry, guest mode, logout), `LoginScreen`, `RegisterScreen`, `HomeScreen` dashboard (greeting, live bilingual search, language direction toggle, daily word, learning statistics, word detail sheet), design tokens, reusable UI components, bilingual typography system, and light/dark theme switching.
 
 ---
 
@@ -42,58 +18,132 @@
 
 | Category | Technology / Tool |
 |---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
+| **Framework & Language** | Flutter `3.50.4`, Dart `3.14.4` |
+| **UI & Design** | Material 3 (`material_ui`, light & dark `ThemeData`, `ThemeExtension`) |
+| **Typography & Fonts** | `google_fonts` (`Plus Jakarta Sans` for English, `Noto Sans Tamil` for Tamil) |
+| **Local Storage & Auth** | `shared_preferences`, `crypto` (salted SHA-256 hashing) |
+| **App Icons** | `flutter_launcher_icons` (optional, via `assets/icon.png`) |
+| **Testing & Quality** | `flutter_test`, `flutter analyze`, `flutter_lints` |
 | **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
 
 ---
 
-## Key Features
+## Design System
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+All design tokens live in `Source-Code/lib/theme/` (barrel export: `theme.dart`), and reusable components live in `Source-Code/lib/widgets/` (barrel export: `widgets.dart`).
+
+### Color Palette (`lib/theme/app_colors.dart`)
+
+| Token | Light | Dark | Usage |
+|---|---|---|---|
+| **Primary (Indigo)** | `#4338CA` | `#A5B4FC` | Primary actions, active highlights, links |
+| **Secondary (Teal)** | `#0D9488` | `#5EEAD4` | Secondary accents, Tamil badges, flow states |
+| **Tertiary (Amber)** | `#D97706` | `#FCD34D` | Highlights, warm accents |
+| **Background** | `#F6F7FB` | `#0B1120` | App scaffold canvas |
+| **Surface** | `#FFFFFF` | `#131C31` | Cards, navigation bar, sheets |
+| **Success** | `#15803D` | `#4ADE80` | Confirmations & valid states |
+| **Warning** | `#B45309` | `#FBBF24` | Cautions & notices |
+| **Error** | `#DC2626` | `#F87171` | Destructive actions & validation errors |
+| **Info** | `#0284C7` | `#38BDF8` | Informational hints |
+
+Custom semantic tokens (`success`, `warning`, `info`, `cardBorder`, `mutedText`, `heroGradient`) are exposed via the `TransliaColors` `ThemeExtension` and accessed with `context.transliaColors`.
+
+### Typography — English & Tamil (`lib/theme/app_typography.dart`)
+
+- **English:** `Plus Jakarta Sans` (with fallback to `Noto Sans Tamil`, `sans-serif`).
+- **Tamil:** `Noto Sans Tamil` (with fallback to `Plus Jakarta Sans`, `sans-serif`) and generous line heights (`1.4–1.55`) to prevent clipping of Tamil vowel signs (`ி`, `ீ`, `ு`, `ூ`, `ை`).
+- Helpers: `AppTypography.english(...)`, `AppTypography.tamil(...)`, and `AppTypography.textTheme(...)`.
+- **Offline font bundling:** `Source-Code/assets/fonts/` is created and registered in `pubspec.yaml`. At runtime, `google_fonts` loads fonts over the network and falls back to system fonts when offline (or in tests where `GoogleFonts.config.allowRuntimeFetching = false`). To bundle fonts strictly offline, place the `.ttf` files for `Plus Jakarta Sans` and `Noto Sans Tamil` inside `Source-Code/assets/fonts/`.
+
+### Spacing, Radii & Sizing (`lib/theme/app_spacing.dart`)
+
+- **4-pt / 8-pt spacing scale:** `xxs = 4`, `xs = 8`, `sm = 12`, `md = 16`, `lg = 20`, `xl = 24`, `xxl = 32`, `xxxl = 48`.
+- **Border radii:** `radiusXs = 8`, `radiusSm = 12`, `radiusMd = 16`, `radiusLg = 20`, `radiusXl = 24`, `radiusPill = 999`.
+- **Button heights:** `small = 40`, `medium = 48`, `large = 54`.
+- **Max content width:** `720` (responsive layout on web/tablets).
+
+### Reusable Components (`lib/widgets/`)
+
+- **`OnboardingIllustration`** — Custom vector dictionary illustrations for Lookup (`EN ↔ TA` search card), Pronunciation (waveform + example sentence card), and Offline Bookmarks (saved words + offline-ready badge).
+- **`TransliaLogo`** — Crisp vector-drawn emblem pairing English **`A`** and Tamil **`அ`** tiles linked by a subtle bridge arc, supporting both gradient (`onGradient: true`) and light-surface (`onGradient: false`) modes.
+- **`TransliaButton`** — Variants: `primary`, `secondary`, `outlined`, `ghost`, `destructive`; sizes: `small`, `medium`, `large`; supports leading icons, `isLoading` spinner, and `fullWidth`.
+- **`TransliaCard`** — Variants: `outlined`, `filled`, `elevated`, `gradient`; consistent padding, border radius, and optional `onTap` ripple.
+- **`LanguageBadge`** — Compact bilingual pill tags with English (`EN`) and Tamil (`TA`) typography presets.
+- **`SectionHeader`** — Consistent title, optional subtitle, and trailing widget layout.
 
 ---
 
-## Screenshots
+## Splash Screen & Branding
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+- **Entry Flow (`lib/screens/splash_screen.dart`):** On launch, `TransliaApp` opens the full-screen gradient `SplashScreen` using the `TransliaColors.heroGradient` palette with soft ambient orbs.
+- **Logo & Bilingual Branding:** Displays the `TransliaLogo` (`A` ↔ `அ`) inside a gently pulsing translucent halo alongside the **Translia** wordmark, `English ↔ தமிழ்` badges, and bilingual taglines.
+- **Smooth Animations & Loading Bar:** Choreographed entrance animation (logo scale + fade, wordmark slide-up + fade, footer fade-in) paired with a gliding gradient pill loading indicator and `"Loading Translia · தயாராகிறது..."` status label.
+- **Seamless Transition:** After `2.4 s` (configurable via `splashDuration`), `SplashScreen` fades smoothly into `OnboardingScreen` (first launch) or `HomeScreen` (returning users) using a `PageRouteBuilder` fade + subtle scale transition (`450 ms`, `Curves.easeOutCubic`).
 
 ---
 
-## Latest Release & APK
+## Onboarding Screens
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+First-launch users are guided through a 3-slide bilingual Tamil–English dictionary introduction (`lib/screens/onboarding_screen.dart`), backed by `OnboardingItem` (`lib/models/onboarding_item.dart`) and persisted with `PreferencesService` (`lib/services/preferences_service.dart`):
+
+1. **Instant Tamil–English Lookup (`விரைவான தமிழ்–ஆங்கிலத் தேடல்`)** — Mock bilingual search bar (`Light` ↔ `ஒளி`) and dictionary result card illustration.
+2. **Examples & Pronunciation (`உச்சரிப்பு & எடுத்துக்காட்டுகள்`)** — Word card (`வணக்கம்`), `CustomPainter` audio waveform, and bilingual example sentence preview.
+3. **Bookmarks & Offline Access (`சேமிப்பு & ஆஃப்லைன் அணுகல்`)** — Saved word cards (`Bridge · பாலம்`, `Serenity · அமைதி`) and offline-ready pill badge.
+
+**Navigation Controls:** Swipeable `PageView`, animated dot indicators, **`Skip · தவிர்`**, **`Back`**, **`Next · அடுத்து`**, and **`Get Started · தொடங்கு`** (marks onboarding complete in `shared_preferences`). Returning users can also replay onboarding anytime via the book icon in the `HomeScreen` app bar.
+
+---
+
+## Login Screen
+
+The bilingual login screen (`lib/screens/login_screen.dart`) follows the onboarding flow (or opens directly after splash for returning users) and can also be revisited from the `HomeScreen` app bar sign-in icon:
+
+- **Email & Password Fields:** Keyboard-friendly `TextFormField` inputs with autofill hints, leading icons, and **`Done`** submit handling inside a scroll-safe `TransliaCard`.
+- **Password Visibility Toggle:** Trailing eye icon button switching obscured/visible text with accessible **`Show password`** / **`Hide password`** tooltips.
+- **Input Validation (`lib/utils/validators.dart`):** Trims email whitespace, validates email format with regex, checks non-empty password and minimum 6-character length, and enables live re-validation after the first submit attempt.
+- **Actions & Scope:** Includes **`Sign In · உள்நுழை`** (with loading indicator & inline error banner), **`Create Account`** link to registration, **`Continue as Guest`**, **`Forgot password?`** notice, and light/dark theme toggle.
+
+---
+
+## Registration Screen
+
+Accessible from `LoginScreen` via **`Create Account`**, the bilingual registration screen (`lib/screens/register_screen.dart`) lets new users register an offline account:
+
+- **Form Fields:** Full name, email address, password, and confirm password inside a scroll-safe `TransliaCard` with autofill hints and leading icons.
+- **Validation (`lib/utils/validators.dart`):**
+  - `Validators.name` — non-empty, trimmed, minimum 2 characters.
+  - `Validators.email` — non-empty, trimmed, valid email format.
+  - `Validators.password` — non-empty, minimum 6 characters (re-validates confirm password live after first submit).
+  - `Validators.confirmPassword` — non-empty and exact match with password.
+- **Visibility Toggles & Feedback:** Independent show/hide toggles for both password fields, inline duplicate-email error banner, **`Create Account · பதிவு செய்`** submit button with loading state, **`Already have an account? Sign In`** link back to login, and light/dark theme toggle.
+
+---
+
+## Authentication & Session Management
+
+Translia implements offline-first local authentication and session management (no remote backend required yet):
+
+- **Models (`lib/models/auth_user.dart`):** `AuthUser` (id, name, email, initials, createdAt), `AuthSession` (user, token, signedInAt, expiresAt, isGuest, expiry check), and `AuthException`.
+- **Service (`lib/services/auth_service.dart`):** Stores registered accounts (`translia_auth_users`) and active session (`translia_auth_session`) in `shared_preferences`. Hashes passwords with a per-user random salt and **SHA-256** (`package:crypto`). Supports:
+  - `register(...)` — rejects duplicate emails (case-insensitive) and starts a 7-day session.
+  - `login(...)` — verifies salted SHA-256 hash and creates a fresh session.
+  - `continueAsGuest()` — starts a local guest session (`isGuest: true`).
+  - `restoreSession()` — restores valid saved sessions on launch and auto-clears expired/corrupted ones.
+  - `logout()` — clears only the active session while keeping registered accounts intact.
+- **State (`lib/providers/auth_controller.dart`):** `AuthController` (`ChangeNotifier`) drives startup restoration, login, registration, guest mode, logout, and error state across `TransliaApp`, `LoginScreen`, `RegisterScreen`, and `HomeScreen` (greeting status badge, user initials avatar, and **`Logout`** / **`Sign In`** actions).
+
+---
+
+## Home Dashboard
+
+The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry` (`lib/models/dictionary_entry.dart`), `LearningStats` (`lib/models/learning_stats.dart`), and `LearningController` (`lib/providers/learning_controller.dart`):
+
+- **Personalized Bilingual Greeting:** Time-aware English and Tamil greeting (`Good morning` / `காலை வணக்கம்`, `Good afternoon` / `மதிய வணக்கம்`, `Good evening` / `மாலை வணக்கம்`) with the active user's first name, avatar initials, and `Active` / `Guest` badge.
+- **Instant Bilingual Search Bar:** Live filtering across 12 curated English–Tamil words, pronunciations, meanings, and categories, with clear button and search count tracking.
+- **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
+- **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
+- **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
+- **Explore Words & Detail Sheet:** Quick word tiles opening a modal bottom sheet with English/Tamil meanings, pronunciation, bilingual example sentences, save, and mark-learned actions.
 
 ---
 
@@ -101,14 +151,64 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
+├── Source-Code/                    # Flutter application root (run flutter commands here)
+│   ├── android/                    # Android platform config (com.example.translia)
+│   ├── assets/                     # Bundled app assets (registered in pubspec.yaml)
+│   │   ├── fonts/                  # Optional offline font files (.ttf)
+│   │   ├── icons/                  # App icons & SVG/PNG glyphs
+│   │   └── images/                 # App images & illustrations
+│   ├── lib/
+│   │   ├── core/                   # Shared constants & core configuration
+│   │   ├── models/                 # Data models
+│   │   │   ├── auth_user.dart      # AuthUser, AuthSession & AuthException
+│   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
+│   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
+│   │   │   └── onboarding_item.dart# Bilingual onboarding slide model & content
+│   │   ├── providers/              # State management / providers
+│   │   │   ├── auth_controller.dart# Session ChangeNotifier controller
+│   │   │   └── learning_controller.dart # Dashboard search, daily word & stats state
+│   │   ├── routes/                 # App navigation & route definitions
+│   │   ├── screens/                # Feature screens
+│   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
+│   │   │   ├── login_screen.dart   # Email/password login with auth feedback
+│   │   │   ├── onboarding_screen.dart # 3-slide bilingual onboarding flow
+│   │   │   ├── register_screen.dart# Registration with confirm-password validation
+│   │   │   └── splash_screen.dart  # Animated branded splash screen
+│   │   ├── services/               # Business logic, storage & external services
+│   │   │   ├── auth_service.dart   # Local auth & SHA-256 session service
+│   │   │   └── preferences_service.dart # Local onboarding state persistence
+│   │   ├── theme/                  # Design system tokens & ThemeData
+│   │   │   ├── app_colors.dart     # Brand, neutral, semantic colors & gradients
+│   │   │   ├── app_spacing.dart    # Spacing, gap, radius, and size tokens
+│   │   │   ├── app_theme.dart      # Material 3 light & dark ThemeData
+│   │   │   ├── app_typography.dart # English & Tamil typography scale
+│   │   │   └── theme.dart          # Barrel export
+│   │   ├── utils/                  # Utility & helper functions
+│   │   │   └── validators.dart     # Name, email, password & confirm validators
+│   │   ├── widgets/                # Reusable design system widgets
+│   │   │   ├── language_badge.dart # EN / TA pill badge
+│   │   │   ├── onboarding_illustration.dart # Vector dictionary feature illustrations
+│   │   │   ├── section_header.dart # Section title & subtitle header
+│   │   │   ├── translia_button.dart# Reusable button variants & sizes
+│   │   │   ├── translia_card.dart  # Reusable card variants
+│   │   │   ├── translia_logo.dart  # Vector A ↔ அ brand logo emblem
+│   │   │   └── widgets.dart        # Barrel export
+│   │   ├── app.dart                # Root TransliaApp (splash, onboarding, login, theme)
+│   │   └── main.dart               # Application entry point
+│   ├── test/
+│   │   ├── auth_service_test.dart  # Unit tests for AuthService & AuthController
+│   │   ├── learning_controller_test.dart # Unit tests for dictionary & stats state
+│   │   ├── validators_test.dart    # Unit tests for form validators
+│   │   └── widget_test.dart        # Widget tests (splash, onboarding, auth, dashboard)
+│   ├── web/                        # Web platform config & manifest
+│   └── pubspec.yaml                # Dependencies & registered asset paths
+├── apk/                            # Compiled release APK / AAB output (not built yet)
 ├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+│   └── screenshots/                # Documentation screenshots for README & changelog
+├── .agents/                        # Commit progression changelog builder skill
+├── setup/                          # Setup scripts & repository workflow docs
+├── CHANGELOG.md                    # Two-commit progression log & release history
+└── README.md                       # Project overview & design system documentation
 ```
 
 ---
@@ -116,21 +216,23 @@ To set a custom Android app icon:
 ## Getting Started (How to Run)
 
 ### Prerequisites
-- Flutter SDK (latest stable)
+- Flutter SDK (`3.50.4` stable or compatible)
 - Android Studio / Android SDK & JDK (for Android builds)
+- Chrome (for quick web preview)
 - Git
 
 ### Run Locally
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/charuhasiniM28/WORLDRECORD.git
+cd WORLDRECORD
 
 # 2. Install Flutter dependencies
 cd Source-Code
 flutter pub get
 
-# 3. Run the app
+# 3. Run on Chrome or a connected Android device/emulator
+flutter run -d chrome --web-port=8080
 flutter run
 ```
 
@@ -139,7 +241,7 @@ flutter run
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/translia-1.0.0.apk`.
 
 ---
 
@@ -147,17 +249,23 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 
 | Check | Command | Result |
 |---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+| Static Analysis | `flutter analyze` | PASS — `No issues found!` |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (26 tests) |
+| Release Build | `flutter build apk --release` | Not run yet |
+| Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 
 ---
 
-## Limitations & Future Scope
+## App Icon (Optional)
 
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+To set a custom Android app icon:
+1. Add a square PNG image at `assets/icon.png` (recommended `1024×1024`).
+2. Run inside `Source-Code/`:
+   ```bash
+   flutter pub get
+   dart run flutter_launcher_icons
+   ```
+3. Rebuild the app/APK.
 
 ---
 
