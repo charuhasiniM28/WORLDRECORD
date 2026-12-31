@@ -160,7 +160,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
-| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`**, bilingual **Quick Quiz** (`TamilEnglishQuiz` & `EnglishTamilQuiz`), **`FillInBlanksActivity`**, and **`WordMatchingActivity`** (connect Tamil words to English meanings with curved connectors) |
+| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`**, bilingual **Quick Quiz**, **`FillInBlanksActivity`**, **`WordMatchingActivity`**, and **`SentenceTranslationActivity`** (translate simple Tamil sentences to English with keyword feedback) |
 | **Saved** | `SavedScreen` | Revisit banner with **`Review`** flashcard/quiz launch, live `NavigationBar` count badge, Tamil/English search, review-status & level filters, **Sort (`Default` / `A–Z` / `Category`)**, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
@@ -309,6 +309,17 @@ An interactive **`WordMatchingActivity`** widget (`lib/widgets/word_matching_act
 
 ---
 
+## Sentence Translation Practice
+
+An interactive **`SentenceTranslationActivity`** widget (`lib/widgets/sentence_translation_activity.dart`) backed by **`SentenceTranslationItem`** (`lib/models/sentence_translation_item.dart`) inside the **`Translate`** tab of **`PracticeScreen`**:
+
+- **10 Simple Everyday Tamil Sentences:** Spans Greetings, Food, Education, Travel, Daily Life, Communication, Business, and Technology with Tamil audio pronunciation and a toggleable Tanglish guide (`Show Pronunciation`).
+- **Word Bank + Free Typing:** Tap word-bank chips to assemble a translation or type freely in English.
+- **Constructive Graded Feedback:** `evaluate()` normalizes case/punctuation and grades answers as **Exact** (`Great translation! · சரியான மொழிபெயர்ப்பு!`), **Close** (`Almost there! · மிக அருகில்!`, listing missing keywords), or **Needs Work** (`Keep trying! · மீண்டும் கவனியுங்கள்`), always showing the reference English translation, English audio playback, grammar note, and **`Try Again`** when not exact.
+- **Progress & Summary:** Tracks exact matches, streaks, and concludes with **`Practice Complete · பயிற்சி முடிந்தது`** and **`Practice Again`**.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -358,6 +369,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
 │   │   │   ├── onboarding_item.dart# Bilingual onboarding slide model & content
 │   │   │   ├── recent_search.dart  # Persisted Tamil/English recent search item
+│   │   │   ├── sentence_translation_item.dart # Tamil → English sentences & evaluator
 │   │   │   ├── vocabulary_category.dart # 7 everyday bilingual topic definitions
 │   │   │   └── vocabulary_level.dart # Beginner, Intermediate & Advanced levels
 │   │   ├── providers/              # State management / providers
@@ -401,6 +413,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── pronunciation_control.dart # Play/Pause/Stop pronunciation widgets
 │   │   │   ├── recent_searches_section.dart # Unified Tamil/English recent history
 │   │   │   ├── section_header.dart # Section title & subtitle header
+│   │   │   ├── sentence_translation_activity.dart # Tamil → English sentence practice
 │   │   │   ├── tamil_english_quiz.dart # 4-option Tamil → English MCQ quiz
 │   │   │   ├── translia_button.dart# Reusable button variants & sizes
 │   │   │   ├── translia_card.dart  # Reusable card variants
@@ -468,7 +481,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (55 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (57 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

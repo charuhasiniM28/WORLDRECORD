@@ -6,7 +6,7 @@ import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 
-enum _PracticeMode { flashcards, quiz, fillBlanks, match }
+enum _PracticeMode { flashcards, quiz, fillBlanks, match, translate }
 
 /// Interactive bilingual practice screen featuring flip flashcards and a
 /// multiple-choice quick quiz backed by Translia's dictionary entries.
@@ -136,6 +136,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             onSelected: (_) {
                               _pronunciation.stop();
                               setState(() => _mode = _PracticeMode.match);
+                            },
+                          ),
+                          AppSpacing.hGapXs,
+                          ChoiceChip(
+                            label: const Text('Translate'),
+                            selected: _mode == _PracticeMode.translate,
+                            onSelected: (_) {
+                              _pronunciation.stop();
+                              setState(() => _mode = _PracticeMode.translate);
                             },
                           ),
                         ],
@@ -328,9 +337,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       FillInBlanksActivity(
                         pronunciationController: _pronunciation,
                       ),
-                    ] else ...[
+                    ] else if (_mode == _PracticeMode.match) ...[
                       WordMatchingActivity(
                         entries: entries,
+                        pronunciationController: _pronunciation,
+                      ),
+                    ] else ...[
+                      SentenceTranslationActivity(
                         pronunciationController: _pronunciation,
                       ),
                     ],

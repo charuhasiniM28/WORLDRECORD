@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:translia/app.dart';
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
+import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
 import 'package:translia/screens/word_detail_screen.dart';
 import 'package:translia/services/auth_service.dart';
@@ -1366,6 +1367,80 @@ void main() {
     expect(find.text('Round 2'), findsOneWidget);
     expect(find.text('Matched: 0 / 3'), findsOneWidget);
     expect(find.text('Wisdom'), findsOneWidget);
+
+    pronunciation.dispose();
+  });
+
+  testWidgets(
+      'Sentence translation practice evaluates exact and partial Tamil to English answers with feedback',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final fakeEngine = _WidgetFakePronunciationEngine();
+    final pronunciation = PronunciationController(engine: fakeEngine);
+    final items = SentenceTranslationItem.samples.take(2).toList();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: SentenceTranslationActivity(
+              pronunciationController: pronunciation,
+              items: items,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Prompt displays Tamil sentence and toggles pronunciation guide
+    expect(find.byType(SentenceTranslationActivity), findsOneWidget);
+    expect(find.text('Sentence 1 of 2'), findsOneWidget);
+    expect(
+      find.text('காலை வணக்கம், நீங்கள் எப்படி இருக்கிறீர்கள்?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show Pronunciation'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Kaalai vanakkam, neengal eppadi irukkireergal?'),
+      findsOneWidget,
+    );
+
+    // Build exact English answer using word-bank chips
+    for (final word in items.first.wordBank) {
+      await tester.tap(find.widgetWithText(ActionChip, word));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Check Translation'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Great translation! · சரியான மொழிபெயர்ப்பு!'),
+      findsOneWidget,
+    );
+    expect(find.text('Exact: 1'), findsOneWidget);
+
+    // Advance to sentence 2 and submit a close/partial translation
+    await tester.tap(find.text('Next Sentence'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'I drink');
+    await tester.pump();
+    await tester.tap(find.text('Check Translation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Almost there! · மிக அருகில்!'), findsOneWidget);
+    expect(find.text('water'), findsWidgets);
+    expect(find.text('Try Again'), findsOneWidget);
+
+    // Complete activity -> View Summary
+    await tester.tap(find.text('View Summary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Practice Complete · பயிற்சி முடிந்தது'), findsOneWidget);
+    expect(find.text('Practice Again'), findsOneWidget);
 
     pronunciation.dispose();
   });

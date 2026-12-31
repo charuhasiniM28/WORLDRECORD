@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
+import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/models/vocabulary_category.dart';
 import 'package:translia/providers/learning_controller.dart';
 
@@ -355,6 +356,41 @@ void main() {
           reason: item.id,
         );
       }
+    });
+
+    test(
+        'SentenceTranslationItem samples evaluate exact, close, and needsWork grades',
+        () {
+      expect(SentenceTranslationItem.samples.length, greaterThanOrEqualTo(10));
+      for (final item in SentenceTranslationItem.samples) {
+        expect(item.tamil, isNotEmpty, reason: item.id);
+        expect(item.referenceEnglish, isNotEmpty, reason: item.id);
+        expect(item.keywords, isNotEmpty, reason: item.id);
+        expect(item.wordBank, isNotEmpty, reason: item.id);
+        expect(item.grammarNote, isNotEmpty, reason: item.id);
+        expect(
+          item.evaluate(item.referenceEnglish).grade,
+          TranslationGrade.exact,
+          reason: item.id,
+        );
+      }
+
+      final first = SentenceTranslationItem.samples.first;
+      // Case & punctuation insensitive exact match
+      expect(first.evaluate('good morning how are you').isExact, isTrue);
+      // Accepted alternate answer
+      expect(
+        first.evaluate('Hello good morning how are you').isExact,
+        isTrue,
+      );
+      // Close match (missing 1 of 5 keywords -> 4/5 = 0.8 >= 0.6)
+      final close = first.evaluate('good morning how are');
+      expect(close.grade, TranslationGrade.close);
+      expect(close.missingKeywords, contains('you'));
+      // Needs work
+      final weak = first.evaluate('water book');
+      expect(weak.grade, TranslationGrade.needsWork);
+      expect(weak.missingKeywords, isNotEmpty);
     });
   });
 }
