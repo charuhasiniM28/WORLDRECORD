@@ -6,7 +6,7 @@ import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 
-enum _PracticeMode { flashcards, quiz, fillBlanks }
+enum _PracticeMode { flashcards, quiz, fillBlanks, match }
 
 /// Interactive bilingual practice screen featuring flip flashcards and a
 /// multiple-choice quick quiz backed by Translia's dictionary entries.
@@ -95,11 +95,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 child: ListView(
                   padding: AppSpacing.screenPadding,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ChoiceChip(
-                            label: const Center(child: Text('Flashcards')),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Flashcards'),
                             selected: _mode == _PracticeMode.flashcards,
                             onSelected: (_) {
                               _pronunciation.stop();
@@ -108,22 +109,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               );
                             },
                           ),
-                        ),
-                        AppSpacing.hGapXs,
-                        Expanded(
-                          child: ChoiceChip(
-                            label: const Center(child: Text('Quick Quiz')),
+                          AppSpacing.hGapXs,
+                          ChoiceChip(
+                            label: const Text('Quick Quiz'),
                             selected: _mode == _PracticeMode.quiz,
                             onSelected: (_) {
                               _pronunciation.stop();
                               setState(() => _mode = _PracticeMode.quiz);
                             },
                           ),
-                        ),
-                        AppSpacing.hGapXs,
-                        Expanded(
-                          child: ChoiceChip(
-                            label: const Center(child: Text('Fill Blanks')),
+                          AppSpacing.hGapXs,
+                          ChoiceChip(
+                            label: const Text('Fill Blanks'),
                             selected: _mode == _PracticeMode.fillBlanks,
                             onSelected: (_) {
                               _pronunciation.stop();
@@ -132,8 +129,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               );
                             },
                           ),
-                        ),
-                      ],
+                          AppSpacing.hGapXs,
+                          ChoiceChip(
+                            label: const Text('Match'),
+                            selected: _mode == _PracticeMode.match,
+                            onSelected: (_) {
+                              _pronunciation.stop();
+                              setState(() => _mode = _PracticeMode.match);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                     AppSpacing.gapXl,
                     if (_mode == _PracticeMode.flashcards) ...[
@@ -318,8 +324,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             score: score,
                           ),
                         ),
-                    ] else ...[
+                    ] else if (_mode == _PracticeMode.fillBlanks) ...[
                       FillInBlanksActivity(
+                        pronunciationController: _pronunciation,
+                      ),
+                    ] else ...[
+                      WordMatchingActivity(
+                        entries: entries,
                         pronunciationController: _pronunciation,
                       ),
                     ],

@@ -13,3 +13,4 @@ export 'translia_logo.dart';
 export 'vocabulary_categories_section.dart';
 export 'vocabulary_levels_section.dart';
 export 'word_detail_sheet.dart';
+export 'word_matching_activity.dart';

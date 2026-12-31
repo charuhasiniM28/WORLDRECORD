@@ -1278,6 +1278,98 @@ void main() {
     pronunciation.dispose();
   });
 
+  testWidgets(
+      'Word matching activity connects Tamil words with English meanings and completes rounds',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final fakeEngine = _WidgetFakePronunciationEngine();
+    final pronunciation = PronunciationController(engine: fakeEngine);
+    int? completedMatches;
+    int? completedAttempts;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: WordMatchingActivity(
+              entries: DictionaryEntry.samples.take(6).toList(),
+              pronunciationController: pronunciation,
+              roundSize: 3,
+              onRoundCompleted: (matched, attempts) {
+                completedMatches = matched;
+                completedAttempts = attempts;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WordMatchingActivity), findsOneWidget);
+    expect(find.text('Matched: 0 / 3'), findsOneWidget);
+    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.text('தமிழ் சொற்கள்'), findsOneWidget);
+    expect(find.text('English Meanings'), findsOneWidget);
+
+    // Wrong match attempt: "அமைதி" (Serenity) + "Bridge"
+    await tester.tap(find.text('அமைதி'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bridge'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Not a match — try again! · மீண்டும் முயற்சிக்கவும்'),
+      findsOneWidget,
+    );
+    expect(find.text('Attempts: 1'), findsOneWidget);
+    expect(find.text('Matched: 0 / 3'), findsOneWidget);
+
+    // Correct match (Tamil -> English): "அமைதி" + "Serenity"
+    await tester.tap(find.text('அமைதி'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Serenity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Matched! · சரியான இணைப்பு!'), findsOneWidget);
+    expect(find.text('Matched: 1 / 3'), findsOneWidget);
+
+    // Correct match (English -> Tamil order): "Bridge" + "பாலம்"
+    await tester.tap(find.text('Bridge'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('பாலம்'));
+    await tester.pumpAndSettle();
+    expect(find.text('Matched: 2 / 3'), findsOneWidget);
+    expect(find.text('Streak: 2'), findsOneWidget);
+
+    // Final match: "ஒளி" + "Light" -> completes round with 3 / 4 (75%)
+    await tester.tap(find.text('ஒளி'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('All Pairs Matched! · அனைத்தும் இணைக்கப்பட்டது!'),
+      findsOneWidget,
+    );
+    expect(find.text('Accuracy: 75%'), findsOneWidget);
+    expect(find.text('Attempts: 4'), findsNWidgets(2));
+    expect(completedMatches, 3);
+    expect(completedAttempts, 4);
+
+    // Advance to Round 2 with new words
+    await tester.tap(find.text('Next Round'));
+    await tester.pumpAndSettle();
+    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Matched: 0 / 3'), findsOneWidget);
+    expect(find.text('Wisdom'), findsOneWidget);
+
+    pronunciation.dispose();
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(
