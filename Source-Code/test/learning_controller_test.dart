@@ -110,5 +110,38 @@ void main() {
       await reloaded.clearRecentTamilSearches();
       expect(reloaded.recentTamilSearches, isEmpty);
     });
+
+    test('supports English word & definition search with recent history',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      expect(
+        controller.searchEnglishToTamil('Serenity').map((e) => e.id),
+        contains('serenity'),
+      );
+      expect(
+        controller.searchEnglishToTamil('thankful').map((e) => e.id),
+        contains('gratitude'),
+      );
+      expect(controller.searchEnglishToTamil('unknownwordxyz'), isEmpty);
+
+      await controller.recordEnglishSearch('Serenity');
+      await controller.recordEnglishSearch('Bridge');
+      expect(controller.recentEnglishSearches, ['Bridge', 'Serenity']);
+      expect(controller.stats.searchesToday, 2);
+
+      // Deduplicates case-insensitively and moves most recent to front
+      await controller.recordEnglishSearch('serenity');
+      expect(controller.recentEnglishSearches, ['serenity', 'Bridge']);
+
+      // Persists across instances
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.recentEnglishSearches, ['serenity', 'Bridge']);
+
+      await reloaded.clearRecentEnglishSearches();
+      expect(reloaded.recentEnglishSearches, isEmpty);
+    });
   });
 }

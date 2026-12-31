@@ -15,6 +15,7 @@ class LearningController extends ChangeNotifier {
   static const String _learnedKey = 'translia_learned_words';
   static const String _searchesKey = 'translia_searches_today';
   static const String _streakKey = 'translia_streak_days';
+  static const String _recentEnglishKey = 'translia_recent_english_searches';
   static const String _recentTamilKey = 'translia_recent_tamil_searches';
 
   final List<DictionaryEntry> _entries;
@@ -23,6 +24,7 @@ class LearningController extends ChangeNotifier {
   String _searchQuery = '';
   final Set<String> _bookmarkedIds = <String>{'bridge'};
   final Set<String> _learnedIds = <String>{'light', 'gratitude'};
+  final List<String> _recentEnglishSearches = <String>[];
   final List<String> _recentTamilSearches = <String>[];
   int _searchesToday = 0;
   int _streakDays = 1;
@@ -32,8 +34,18 @@ class LearningController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   bool get isInitialized => _isInitialized;
   List<DictionaryEntry> get entries => List.unmodifiable(_entries);
+  List<String> get recentEnglishSearches =>
+      List.unmodifiable(_recentEnglishSearches);
   List<String> get recentTamilSearches =>
       List.unmodifiable(_recentTamilSearches);
+
+  List<DictionaryEntry> searchEnglishToTamil(String query) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const <DictionaryEntry>[];
+    return _entries
+        .where((entry) => entry.matchesEnglishQuery(trimmed))
+        .toList();
+  }
 
   List<DictionaryEntry> searchTamilToEnglish(String query) {
     final trimmed = query.trim();
@@ -90,6 +102,13 @@ class LearningController extends ChangeNotifier {
       _searchesToday = prefs.getInt(_searchesKey) ?? 0;
       _streakDays = prefs.getInt(_streakKey) ?? 1;
 
+      final savedRecentEnglish = prefs.getStringList(_recentEnglishKey);
+      if (savedRecentEnglish != null) {
+        _recentEnglishSearches
+          ..clear()
+          ..addAll(savedRecentEnglish);
+      }
+
       final savedRecentTamil = prefs.getStringList(_recentTamilKey);
       if (savedRecentTamil != null) {
         _recentTamilSearches
@@ -125,6 +144,28 @@ class LearningController extends ChangeNotifier {
       await _persistInt(_searchesKey, _searchesToday);
     }
     notifyListeners();
+  }
+
+  Future<void> recordEnglishSearch(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    _searchesToday += 1;
+    final lower = trimmed.toLowerCase();
+    _recentEnglishSearches.removeWhere((item) => item.toLowerCase() == lower);
+    _recentEnglishSearches.insert(0, trimmed);
+    if (_recentEnglishSearches.length > 6) {
+      _recentEnglishSearches.removeRange(6, _recentEnglishSearches.length);
+    }
+    notifyListeners();
+    await _persistInt(_searchesKey, _searchesToday);
+    await _persistStringList(_recentEnglishKey, _recentEnglishSearches);
+  }
+
+  Future<void> clearRecentEnglishSearches() async {
+    if (_recentEnglishSearches.isEmpty) return;
+    _recentEnglishSearches.clear();
+    notifyListeners();
+    await _persistStringList(_recentEnglishKey, const <String>[]);
   }
 
   Future<void> recordTamilSearch(String query) async {

@@ -4,6 +4,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'english_to_tamil_search_screen.dart';
 import 'tamil_to_english_search_screen.dart';
 
 /// Browseable, filterable Tamil–English dictionary catalog with search,
@@ -56,27 +57,6 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
           appBar: AppBar(
             title: const Text('Dictionary · அகராதி'),
             actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.xs),
-                child: ActionChip(
-                  avatar: Icon(
-                    Icons.translate_rounded,
-                    size: 16,
-                    color: colors.secondary,
-                  ),
-                  label: const Text('TA → EN'),
-                  tooltip: 'Tamil to English search',
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => TamilToEnglishSearchScreen(
-                          controller: widget.controller,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
                 child: ActionChip(
@@ -137,6 +117,59 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
                             borderRadius: AppSpacing.borderPill,
                             borderSide: BorderSide(color: custom.cardBorder),
                           ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        0,
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            ActionChip(
+                              avatar: Icon(
+                                Icons.search_rounded,
+                                size: 16,
+                                color: colors.primary,
+                              ),
+                              label: const Text('EN → Tamil'),
+                              tooltip: 'English to Tamil search',
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => EnglishToTamilSearchScreen(
+                                      controller: widget.controller,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            ActionChip(
+                              avatar: Icon(
+                                Icons.translate_rounded,
+                                size: 16,
+                                color: colors.secondary,
+                              ),
+                              label: const Text('TA → EN'),
+                              tooltip: 'Tamil to English search',
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => TamilToEnglishSearchScreen(
+                                      controller: widget.controller,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ),

@@ -58,6 +58,16 @@ class DictionaryEntry {
         category.toLowerCase().contains(normalized);
   }
 
+  /// Matches English headword, English definition, or category
+  /// (case-insensitive).
+  bool matchesEnglishQuery(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return false;
+    return english.toLowerCase().contains(normalized) ||
+        meaningEn.toLowerCase().contains(normalized) ||
+        category.toLowerCase().contains(normalized);
+  }
+
   /// Matches Tamil Unicode text, Tamil meaning, or simplified phonetic/Tanglish
   /// spelling (ignoring slashes, hyphens, and spaces).
   bool matchesTamilQuery(String query) {

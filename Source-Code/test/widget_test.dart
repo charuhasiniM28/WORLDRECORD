@@ -442,6 +442,58 @@ void main() {
     expect(find.text('No English meaning found'), findsOneWidget);
   });
 
+  testWidgets(
+      'English to Tamil search finds Tamil meanings, saves history, and handles no match',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open dedicated English -> Tamil screen from Home
+    await tester.tap(find.text('EN → Tamil'));
+    await tester.pumpAndSettle();
+    expect(find.text('ஆங்கிலம் → தமிழ் அகராதி'), findsOneWidget);
+
+    // Search English word
+    await tester.enterText(find.byType(TextField), 'Serenity');
+    await tester.tap(find.text('Find'));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைதி'), findsOneWidget);
+    expect(
+      find.text('மன அமைதியான, சாந்தமான மற்றும் தெளிவான நிலை.'),
+      findsOneWidget,
+    );
+
+    // Search by English definition keyword
+    await tester.enterText(find.byType(TextField), 'thankful');
+    await tester.tap(find.text('Find'));
+    await tester.pumpAndSettle();
+    expect(find.text('நன்றி'), findsOneWidget);
+
+    // Clear reveals recent searches
+    await tester.tap(find.byTooltip('Clear English search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(find.text('thankful'), findsOneWidget);
+
+    // No match state
+    await tester.enterText(find.byType(TextField), 'zzzzzz');
+    await tester.tap(find.text('Find'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Tamil meaning found'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

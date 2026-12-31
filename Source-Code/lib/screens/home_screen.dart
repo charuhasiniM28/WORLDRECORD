@@ -6,6 +6,7 @@ import '../models/learning_stats.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'english_to_tamil_search_screen.dart';
 import 'tamil_to_english_search_screen.dart';
 
 /// Translia's main Home Dashboard featuring personalized bilingual greeting,
@@ -165,27 +166,47 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                     AppSpacing.gapLg,
-                    SectionHeader(
+                    const SectionHeader(
                       title: 'Language Options',
                       subtitle: 'Choose your lookup direction',
-                      trailing: TextButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => TamilToEnglishSearchScreen(
-                                controller: _controller,
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.translate_rounded, size: 18),
-                        label: const Text('Tamil → EN'),
-                      ),
                     ),
                     AppSpacing.gapSm,
                     _LanguageSelector(
                       selected: direction,
                       onChanged: _controller.setDirection,
+                    ),
+                    AppSpacing.gapXs,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => EnglishToTamilSearchScreen(
+                                  controller: _controller,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.search_rounded, size: 18),
+                          label: const Text('EN → Tamil'),
+                        ),
+                        TextButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TamilToEnglishSearchScreen(
+                                  controller: _controller,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.translate_rounded, size: 18),
+                          label: const Text('Tamil → EN'),
+                        ),
+                      ],
                     ),
                     AppSpacing.gapXl,
                     _DailyWordCard(

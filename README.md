@@ -155,16 +155,27 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 | Tab | Screen | Highlights |
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
-| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), category filter chips, **`TA → EN`** Tamil search shortcut |
+| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
 | **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
 | **Saved** | `SavedScreen` | Bookmarked words list with live count badge, quick unbookmark, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
 ---
 
+## English → Tamil Dictionary Search
+
+A dedicated screen (`lib/screens/english_to_tamil_search_screen.dart`), accessible from both **`HomeScreen`** (**`EN → Tamil`**) and **`DictionaryScreen`** (**`EN → Tamil`** chip):
+
+- **English Word & Keyword Search:** Enter an English word (e.g., `Serenity`, `Bridge`, `Light`) or a definition/category keyword via `DictionaryEntry.matchesEnglishQuery(...)` to look up its Tamil meaning.
+- **Quick Suggestions & Recent History:** Tap-ready English suggestion chips plus persisted recent searches (`translia_recent_english_searches` in `shared_preferences`, case-insensitively deduplicated) with **`Clear`** support.
+- **Rich Tamil Meaning Cards:** Shows the English word, pronunciation, Tamil translation (`Noto Sans Tamil`) & Tamil definition, part-of-speech & category badges, bilingual example sentences, **Bookmark**, and **`Mark Learned`** controls. Tapping opens the shared `WordDetailSheet`.
+- **No-Match State:** Honest offline fallback message suggesting quick sample English words when a term isn't found in the starter dataset.
+
+---
+
 ## Tamil → English Dictionary Search
 
-A dedicated screen (`lib/screens/tamil_to_english_search_screen.dart`), accessible from both **`HomeScreen`** (**`Tamil → EN`**) and **`DictionaryScreen`** (**`TA → EN`** app bar chip):
+A dedicated screen (`lib/screens/tamil_to_english_search_screen.dart`), accessible from both **`HomeScreen`** (**`Tamil → EN`**) and **`DictionaryScreen`** (**`TA → EN`** chip):
 
 - **Tamil Unicode & Phonetic Search:** Enter Tamil script (e.g., `அமைதி`, `ஒளி`, `பாலம்`) or phonetic/Tanglish spelling (e.g., `nanri`, `oli`, `paalam`) via `DictionaryEntry.matchesTamilQuery(...)`.
 - **Quick Suggestions & Recent History:** Tap-ready Tamil suggestion chips plus persisted recent searches (`translia_recent_tamil_searches` in `shared_preferences`) with **`Clear`** support.
@@ -196,6 +207,7 @@ A dedicated screen (`lib/screens/tamil_to_english_search_screen.dart`), accessib
 │   │   ├── routes/                 # App navigation & route definitions
 │   │   ├── screens/                # Feature screens
 │   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
+│   │   │   ├── english_to_tamil_search_screen.dart # Dedicated English → Tamil search
 │   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
 │   │   │   ├── login_screen.dart   # Email/password login with auth feedback
 │   │   │   ├── main_shell.dart     # 5-tab Material 3 bottom navigation shell
@@ -283,7 +295,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (29 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (31 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 
