@@ -132,6 +132,9 @@ class PronunciationController extends ChangeNotifier {
 
   final PronunciationEngine _engine;
 
+  /// App-wide default speech rate synced from user Settings (`0.25–0.85`).
+  static double defaultSpeechRate = 0.45;
+
   PlaybackStatus _status = PlaybackStatus.idle;
   String? _activeKey;
   PronunciationLanguage? _activeLanguage;
@@ -193,10 +196,11 @@ class PronunciationController extends ChangeNotifier {
     required String key,
     required String text,
     required PronunciationLanguage language,
-    double speechRate = 0.45,
+    double? speechRate,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
+    final effectiveRate = (speechRate ?? defaultSpeechRate).clamp(0.25, 0.85);
 
     await _ensureConfigured();
     _errorMessage = null;
@@ -229,7 +233,7 @@ class PronunciationController extends ChangeNotifier {
       await _engine.speak(
         text: trimmed,
         languageCode: language.locale,
-        speechRate: speechRate,
+        speechRate: effectiveRate,
       );
     } on MissingPluginException {
       _status = PlaybackStatus.idle;

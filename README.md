@@ -3,14 +3,14 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `translia` (`com.example.translia`)  
 > **Version:** `1.0.0+1`  
-> **Status:** In Progress (Core app shell, auth, dashboard & 5-tab navigation complete)
+> **Status:** Release-Ready (`v1.0.0+1` APK built & verified — 74/74 tests passing)
 
 ---
 
 ## Description
 
-Translia is a Flutter application scaffolded with a clean, modular architecture, a branded animated splash screen, bilingual Tamil–English dictionary onboarding screens, offline-first local authentication with session management, a 5-tab Material 3 bottom navigation shell (**Home**, **Dictionary**, **Practice**, **Saved**, **Profile**), and a modern design system tailored for **English and Tamil** interfaces.  
-This repository includes the custom `TransliaLogo` emblem, `SplashScreen`, 3-slide `OnboardingScreen`, `AuthService` + `AuthController` (salted SHA-256 hashing, session restore/expiry, guest mode, logout), `LoginScreen`, `RegisterScreen`, `MainShell` hosting the `HomeScreen` dashboard, `DictionaryScreen`, `EnglishToTamilSearchScreen`, `TamilToEnglishSearchScreen`, `WordDetailScreen`, `PracticeScreen` (flashcards & quick quiz), `SavedScreen`, `ProfileScreen`, shared `WordDetailSheet`, design tokens, bilingual typography, and light/dark theme switching.
+Translia is a complete, offline-first bilingual **Tamil–English dictionary and vocabulary learning app** built with Flutter and Material 3.  
+This repository includes the custom `TransliaLogo` emblem, animated `SplashScreen`, 3-slide `OnboardingScreen`, offline salted SHA-256 authentication (`AuthService` / `AuthController`, `LoginScreen`, `RegisterScreen`, guest mode), 5-tab `MainShell` (**Home**, **Dictionary**, **Practice**, **Saved**, **Profile**), dedicated **`EnglishToTamilSearchScreen`** & **`TamilToEnglishSearchScreen`**, **`WordDetailScreen`** (bilingual translations, meanings, pronunciations, parts of speech, synonyms & 72 example sentences across 36 balanced words), **`flutter_tts` Play/Pause audio pronunciation** (synced with Settings speech speed), **7 vocabulary categories**, **3 proficiency levels**, **3D flip `BilingualFlashcard`**, **`TamilEnglishQuiz` & `EnglishTamilQuiz`** with **`QuizResultScreen`**, **`FillInBlanksActivity`**, **`WordMatchingActivity`**, **`SentenceTranslationActivity`**, **Recent Searches**, **Bookmarks & Saved Words**, **Daily Challenge**, **Progress Dashboard**, **Learning History**, **Streaks & Achievements (8 badges + XP ranks)**, **User Profile**, and **Settings** with full local data persistence.
 
 ---
 
@@ -537,12 +537,13 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   ├── auth_service_test.dart  # Unit tests for AuthService & AuthController
 │   │   ├── learning_controller_test.dart # Unit tests for dictionary & stats state
 │   │   ├── pronunciation_controller_test.dart # Unit tests for TTS play/pause/stop
+│   │   ├── responsiveness_test.dart # 360×780 overflow tests across all screens
 │   │   ├── settings_controller_test.dart # Unit tests for persisted app settings
 │   │   ├── validators_test.dart    # Unit tests for form validators
 │   │   └── widget_test.dart        # Widget tests (splash, onboarding, auth, dashboard)
 │   ├── web/                        # Web platform config & manifest
 │   └── pubspec.yaml                # Dependencies & registered asset paths
-├── apk/                            # Compiled release APK / AAB output (not built yet)
+├── apk/                            # Compiled release APK (`translia-1.0.0.apk`, 52.3 MB)
 ├── assets/
 │   └── screenshots/                # Documentation screenshots for README & changelog
 ├── .agents/                        # Commit progression changelog builder skill
@@ -590,9 +591,17 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (72 tests) |
-| Release Build | `flutter build apk --release` | Not run yet |
-| Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
+| Unit, Widget & Responsiveness Tests | `flutter test` | PASS — `All tests passed!` (74 tests, including `360×780` phone layout checks across every tab, Practice mode & secondary screen) |
+| Release Build | `flutter build apk --release` | PASS — `apk/translia-1.0.0.apk` (`52.3 MB`, `54,833,846 bytes`, Material icons tree-shaken by 99.0%) |
+| Screenshots | `assets/screenshots/` | `01-app-shell.png` present; additional feature screenshots optional |
+
+### Release Review Notes (v1.0.0+1)
+
+- **Audio Speech Speed Sync:** `AppSettingsController` now syncs the user's persisted `speechRate` slider (`0.25x`–`0.85x`) directly into `PronunciationController.defaultSpeechRate` across all pronunciation buttons.
+- **Data Reset Fix:** `LearningController.resetAllLearningData()` persists empty bookmark/learned lists (`[]`) so starter defaults do not reappear on app restart after a user resets local data.
+- **Narrow-Phone (`360×780`) Responsiveness Fixes:** Converted tight header/badge `Row`s to `Wrap` layouts in `CategoryWordsScreen`, `PracticeScreen`, `FillInBlanksActivity`, and `SentenceTranslationActivity` — verified zero overflow exceptions across all 5 tabs, 5 practice modes, and 11 secondary screens.
+- **Release Signing:** Currently signed with Flutter's debug keystore in `android/app/build.gradle.kts` so `flutter build apk --release` installs cleanly for evaluation. Configure a production keystore before publishing to Google Play.
+- **Upstream Plugin Warning:** `flutter_tts 4.2.5` emits a non-blocking Gradle notice about Built-in Kotlin migration in future Flutter versions; the release APK compiles cleanly.
 
 ---
 

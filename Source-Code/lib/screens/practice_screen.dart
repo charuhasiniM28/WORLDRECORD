@@ -160,40 +160,46 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               widget.controller.isLearned(entry.id);
                           return Column(
                             children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    'Card ${(_cardIndex % entries.length) + 1} of ${entries.length}',
-                                    style: theme.textTheme.labelMedium,
-                                  ),
-                                  const Spacer(),
-                                  ActionChip(
-                                    avatar: Icon(
-                                      Icons.swap_horiz_rounded,
-                                      size: 16,
-                                      color: colors.primary,
+                              SizedBox(
+                                width: double.infinity,
+                                child: Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: AppSpacing.xs,
+                                  runSpacing: AppSpacing.xs,
+                                  children: [
+                                    Text(
+                                      'Card ${(_cardIndex % entries.length) + 1} of ${entries.length}',
+                                      style: theme.textTheme.labelMedium,
                                     ),
-                                    label: Text(
-                                      _tamilOnFront
-                                          ? 'தமிழ் → EN'
-                                          : 'EN → தமிழ்',
-                                      style: AppTypography.tamil(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                        height: 1.25,
-                                        color: colors.onSurface,
+                                    ActionChip(
+                                      avatar: Icon(
+                                        Icons.swap_horiz_rounded,
+                                        size: 16,
+                                        color: colors.primary,
                                       ),
+                                      label: Text(
+                                        _tamilOnFront
+                                            ? 'தமிழ் → EN'
+                                            : 'EN → தமிழ்',
+                                        style: AppTypography.tamil(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.25,
+                                          color: colors.onSurface,
+                                        ),
+                                      ),
+                                      tooltip: 'Swap flashcard front language',
+                                      onPressed: () {
+                                        _pronunciation.stop();
+                                        setState(() {
+                                          _tamilOnFront = !_tamilOnFront;
+                                          _revealed = false;
+                                        });
+                                      },
                                     ),
-                                    tooltip: 'Swap flashcard front language',
-                                    onPressed: () {
-                                      _pronunciation.stop();
-                                      setState(() {
-                                        _tamilOnFront = !_tamilOnFront;
-                                        _revealed = false;
-                                      });
-                                    },
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                               AppSpacing.gapSm,
                               BilingualFlashcard(

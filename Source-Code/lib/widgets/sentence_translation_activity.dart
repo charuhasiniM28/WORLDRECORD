@@ -324,13 +324,15 @@ class _SentenceTranslationActivityState
         ),
         AppSpacing.gapMd,
         // Quick Word Bank
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.xs,
           children: [
             Text(
               'Tap words or type your translation',
               style: theme.textTheme.labelMedium,
             ),
-            const Spacer(),
             if (_inputController.text.isNotEmpty && !hasFeedback)
               TextButton(
                 onPressed: () {

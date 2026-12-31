@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/preferences_service.dart';
+import '../services/pronunciation_service.dart';
 
 /// Manages persisted user preferences for theme mode, interface language,
 /// notifications, and sound/pronunciation controls.
@@ -56,6 +57,7 @@ class AppSettingsController extends ChangeNotifier {
       _soundEffects = data.soundEffects;
       _autoPronounce = data.autoPronounce;
       _speechRate = data.speechRate;
+      PronunciationController.defaultSpeechRate = _speechRate;
     } finally {
       _isInitialized = true;
       notifyListeners();
@@ -124,6 +126,7 @@ class AppSettingsController extends ChangeNotifier {
     final clamped = rate.clamp(0.25, 0.85);
     if ((_speechRate - clamped).abs() < 0.001) return;
     _speechRate = clamped;
+    PronunciationController.defaultSpeechRate = clamped;
     notifyListeners();
     await _preferences.saveSpeechRate(clamped);
   }

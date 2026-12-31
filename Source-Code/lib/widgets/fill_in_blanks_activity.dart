@@ -283,10 +283,15 @@ class _FillInBlanksActivityState extends State<FillInBlanksActivity> {
         ),
         AppSpacing.gapMd,
         // Score & Progress
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
           children: [
             Wrap(
               spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
               children: [
                 LanguageBadge(label: 'Score: $_score / $_answered'),
                 if (_streak >= 2)
@@ -297,7 +302,6 @@ class _FillInBlanksActivityState extends State<FillInBlanksActivity> {
                   ),
               ],
             ),
-            const Spacer(),
             Text(
               'Sentence ${_index + 1} of ${widget.items.length}',
               style: theme.textTheme.labelMedium,
@@ -429,13 +433,15 @@ class _FillInBlanksActivityState extends State<FillInBlanksActivity> {
         ),
         AppSpacing.gapMd,
         // Word Bank Options
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.xs,
           children: [
             Text(
               'Choose the missing word',
               style: theme.textTheme.labelMedium,
             ),
-            const Spacer(),
             if (!isAnswered)
               TextButton.icon(
                 onPressed: () => setState(() => _showHint = !_showHint),

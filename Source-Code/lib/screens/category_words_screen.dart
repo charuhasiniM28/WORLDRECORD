@@ -105,13 +105,14 @@ class _CategoryWordsScreenState extends State<CategoryWordsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
                             children: [
                               LanguageBadge(
                                 label:
                                     '${allCategoryWords.length} ${allCategoryWords.length == 1 ? 'word' : 'words'}',
                               ),
-                              AppSpacing.hGapXs,
                               LanguageBadge(
                                 label: category.titleTa,
                                 isTamil: true,
