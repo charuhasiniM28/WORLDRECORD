@@ -5,6 +5,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'achievements_screen.dart';
 import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
 
@@ -169,6 +170,28 @@ class ProfileScreen extends StatelessWidget {
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => ProgressDashboardScreen(
+                                    controller: learningController,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const Divider(),
+                          ListTile(
+                            leading: Icon(
+                              Icons.emoji_events_outlined,
+                              color: colors.primary,
+                            ),
+                            title: const Text('Streaks & Achievements'),
+                            subtitle: Text(
+                              '${learningController.achievements.unlockedCount} badges · ${learningController.achievements.totalXp} XP',
+                            ),
+                            trailing:
+                                const Icon(Icons.chevron_right_rounded),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => AchievementsScreen(
                                     controller: learningController,
                                   ),
                                 ),

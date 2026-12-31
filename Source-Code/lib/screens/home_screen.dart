@@ -7,6 +7,7 @@ import '../models/recent_search.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'achievements_screen.dart';
 import 'category_words_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'english_to_tamil_search_screen.dart';
@@ -299,6 +300,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     _StatsGrid(
                       stats: stats,
                       onTapSaved: widget.onOpenSaved,
+                      onTapStreak: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => AchievementsScreen(
+                              controller: _controller,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     AppSpacing.gapXl,
                     VocabularyLevelsSection(
@@ -889,10 +899,15 @@ class _DailyGoalCard extends StatelessWidget {
 }
 
 class _StatsGrid extends StatelessWidget {
-  const _StatsGrid({required this.stats, this.onTapSaved});
+  const _StatsGrid({
+    required this.stats,
+    this.onTapSaved,
+    this.onTapStreak,
+  });
 
   final LearningStats stats;
   final VoidCallback? onTapSaved;
+  final VoidCallback? onTapStreak;
 
   @override
   Widget build(BuildContext context) {
@@ -920,6 +935,7 @@ class _StatsGrid extends StatelessWidget {
                 label: 'Day Streak',
                 accent: custom.warning,
                 background: custom.warningContainer,
+                onTap: onTapStreak,
               ),
             ),
           ],

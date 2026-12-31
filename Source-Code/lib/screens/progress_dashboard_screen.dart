@@ -7,6 +7,7 @@ import '../models/learning_stats.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'achievements_screen.dart';
 import 'learning_history_screen.dart';
 
 /// Dedicated Learning Progress Dashboard presenting vocabulary mastery,
@@ -311,20 +312,42 @@ class ProgressDashboardScreen extends StatelessWidget {
                             ),
                     ),
                     AppSpacing.gapMd,
-                    TransliaButton(
-                      label: 'View Learning History',
-                      icon: Icons.history_rounded,
-                      variant: TransliaButtonVariant.outlined,
-                      fullWidth: true,
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => LearningHistoryScreen(
-                              controller: controller,
-                            ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TransliaButton(
+                            label: 'Learning History',
+                            icon: Icons.history_rounded,
+                            variant: TransliaButtonVariant.outlined,
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => LearningHistoryScreen(
+                                    controller: controller,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
+                        ),
+                        AppSpacing.hGapSm,
+                        Expanded(
+                          child: TransliaButton(
+                            label: 'Streaks & Badges',
+                            icon: Icons.emoji_events_outlined,
+                            variant: TransliaButtonVariant.secondary,
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => AchievementsScreen(
+                                    controller: controller,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                     AppSpacing.gapMd,
                   ],

@@ -10,6 +10,7 @@ import 'package:translia/models/learning_history_entry.dart';
 import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/screens/achievements_screen.dart';
 import 'package:translia/screens/daily_challenge_screen.dart';
 import 'package:translia/screens/learning_history_screen.dart';
 import 'package:translia/screens/progress_dashboard_screen.dart';
@@ -1675,6 +1676,52 @@ void main() {
     expect(find.text('Completed'), findsNWidgets(3));
 
     pronunciation.dispose();
+    controller.dispose();
+  });
+
+  testWidgets(
+      'AchievementsScreen displays streak, XP rank, milestones, and badge filters',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.initialize();
+    await controller.recordQuizScore(
+      englishToTamil: false,
+      score: 4,
+      totalQuestions: 5,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AchievementsScreen(controller: controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Streaks & Badges · சாதனைகள்'), findsOneWidget);
+    expect(find.text('1-Day Streak'), findsOneWidget);
+    expect(find.text('Streak Milestones'), findsOneWidget);
+    expect(find.text('Achievements & Badges'), findsOneWidget);
+    expect(find.text('First Step'), findsOneWidget);
+    expect(find.text('Quiz Starter'), findsOneWidget);
+    expect(find.text('Sharp Mind'), findsOneWidget);
+
+    // Filter to Unlocked badges only
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Unlocked (3)'));
+    await tester.pumpAndSettle();
+    expect(find.text('First Step'), findsOneWidget);
+    expect(find.text('Streak Master'), findsNothing);
+
+    // Filter to Locked badges only
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Locked (5)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Streak Master'), findsOneWidget);
+    expect(find.text('First Step'), findsNothing);
+
     controller.dispose();
   });
 

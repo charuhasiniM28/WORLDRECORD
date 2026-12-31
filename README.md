@@ -364,6 +364,28 @@ A daily 3-word Tamil–English learning challenge powered by **`DailyChallenge`*
 
 ---
 
+## Learning Streak & Achievements System
+
+A gamified consistency and rewards system (`lib/models/achievement.dart` & `lib/screens/achievements_screen.dart`), accessible from **`HomeScreen`** (tapping the **`Day Streak`** tile), **`ProgressDashboardScreen`** (**`Streaks & Badges`**), and **`ProfileScreen`** (**`Streaks & Achievements`**):
+
+- **Consecutive-Day Streak Tracking:** Tracks `translia_last_active_date` and `translia_streak_days` so active days advance your streak automatically (and reset cleanly if a day is missed).
+- **XP & Learner Ranks:** Earn XP from learned words, completed quizzes, daily challenges, and unlocked badges to advance across 5 bilingual ranks: **Newcomer (`புதியவர்`)** → **Explorer (`ஆய்வாளர்`)** → **Apprentice (`பயிலுநர்`)** → **Scholar (`அறிஞர்`)** → **Master (`மேதை`)**.
+- **Streak Milestones:** Visual rewards strip for **1d Starter**, **3d Consistent** (`Flame Crown`), and **7d Champion** (`Gold Halo`).
+- **8 Unlockable Badges & Filterable View:** Switch between **`All`**, **`Unlocked`**, and **`Locked`**:
+
+| Badge | தமிழ் | Tier | Goal | Reward |
+|---|---|---|---|---|
+| **First Step** | `முதல் அடி` | Bronze | Learn 1 word | `+25 XP · Starter Seal` |
+| **Word Explorer** | `சொல் ஆய்வாளர்` | Silver | Learn 5 words | `+75 XP · Explorer Emblem` |
+| **Vocab Scholar** | `சொல் அறிஞர்` | Gold | Learn 15 words | `+150 XP · Scholar Crest` |
+| **Word Collector** | `சொல் சேகரிப்பாளர்` | Bronze | Bookmark 3 words | `+25 XP · Bookmark Ribbon` |
+| **Quiz Starter** | `வினாடி வினா தொடக்கம்` | Bronze | Complete 1 quiz | `+30 XP · Quiz Star` |
+| **Sharp Mind** | `கூர்மை அறிவு` | Gold | 80%+ quiz accuracy | `+120 XP · Precision Medal` |
+| **Daily Champion** | `தினசரி வெற்றியாளர்` | Silver | Complete a Daily Challenge | `+100 XP · Daily Trophy` |
+| **Streak Master** | `தொடர் முயற்சியாளர்` | Platinum | 3-day learning streak | `+250 XP · Flame Crown` |
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -407,6 +429,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   ├── lib/
 │   │   ├── core/                   # Shared constants & core configuration
 │   │   ├── models/                 # Data models
+│   │   │   ├── achievement.dart    # Badges, tiers, XP & rank evaluation
 │   │   │   ├── auth_user.dart      # AuthUser, AuthSession & AuthException
 │   │   │   ├── daily_challenge.dart # Daily 3-word challenge selector & state
 │   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
@@ -424,6 +447,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   └── learning_controller.dart # Dashboard search, daily word & stats state
 │   │   ├── routes/                 # App navigation & route definitions
 │   │   ├── screens/                # Feature screens
+│   │   │   ├── achievements_screen.dart # Streaks, XP rank, milestones & badges
 │   │   │   ├── category_words_screen.dart # Words browser for a selected topic
 │   │   │   ├── daily_challenge_screen.dart # Daily 3-word vocabulary challenge
 │   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
@@ -533,7 +557,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (65 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (67 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

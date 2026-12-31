@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:translia/models/achievement.dart';
 import 'package:translia/models/daily_challenge.dart';
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
@@ -564,6 +565,56 @@ void main() {
       await reloaded.toggleDailyChallengeWord(todayWords.first.id);
       expect(reloaded.dailyChallenge.completedCount, 2);
       expect(reloaded.dailyChallenge.isComplete, isFalse);
+    });
+
+    test(
+        'evaluates achievements, XP, rank, and consecutive-day streak progression',
+        () async {
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final yesterdayKey =
+          '${yesterday.year.toString().padLeft(4, '0')}-${yesterday.month.toString().padLeft(2, '0')}-${yesterday.day.toString().padLeft(2, '0')}';
+
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'translia_streak_days': 2,
+        'translia_last_active_date': yesterdayKey,
+      });
+
+      final controller = LearningController();
+      await controller.initialize();
+
+      // Trigger today's activity -> increments streak from 2 -> 3!
+      await controller.recordSearch('Serenity');
+      expect(controller.stats.streakDays, 3);
+
+      // Unlock bookmarks, quiz, accuracy, and daily challenge badges
+      await controller.addBookmark('serenity');
+      await controller.addBookmark('wisdom');
+      await controller.recordQuizScore(
+        englishToTamil: false,
+        score: 4,
+        totalQuestions: 5,
+      );
+      for (final word in controller.dailyChallenge.words) {
+        await controller.toggleDailyChallengeWord(word.id);
+      }
+
+      final snap = controller.achievements;
+      expect(snap.totalCount, 8);
+      expect(
+        snap.unlocked.map((b) => b.id),
+        containsAll([
+          'first_word',
+          'word_explorer',
+          'collector',
+          'first_quiz',
+          'sharp_mind',
+          'daily_champion',
+          'streak_master',
+        ]),
+      );
+      expect(snap.totalXp, greaterThanOrEqualTo(600));
+      expect(snap.rankTitle, 'Master');
+      expect(snap.achievements.first.tier, AchievementTier.bronze);
     });
   });
 }

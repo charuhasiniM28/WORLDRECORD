@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/achievement.dart';
 import '../models/daily_challenge.dart';
 import '../models/dictionary_entry.dart';
 import '../models/learning_history_entry.dart';
@@ -20,6 +21,7 @@ class LearningController extends ChangeNotifier {
   static const String _learnedKey = 'translia_learned_words';
   static const String _searchesKey = 'translia_searches_today';
   static const String _streakKey = 'translia_streak_days';
+  static const String _lastActiveDateKey = 'translia_last_active_date';
   static const String _recentEnglishKey = 'translia_recent_english_searches';
   static const String _recentTamilKey = 'translia_recent_tamil_searches';
   static const String _recentHistoryKey = 'translia_recent_searches_history';
@@ -48,6 +50,7 @@ class LearningController extends ChangeNotifier {
   final List<RecentSearchItem> _recentSearches = <RecentSearchItem>[];
   int _searchesToday = 0;
   int _streakDays = 1;
+  String? _lastActiveDate;
   int _bestQuizScoreTaEn = 0;
   int _bestQuizScoreEnTa = 0;
   int _completedQuizzes = 0;
@@ -126,6 +129,15 @@ class LearningController extends ChangeNotifier {
   List<DictionaryEntry> get bookmarkedEntries =>
       _entries.where((entry) => _bookmarkedIds.contains(entry.id)).toList();
 
+  AchievementSnapshot get achievements => AchievementSnapshot.evaluate(
+        wordsLearned: _learnedIds.length,
+        savedWords: _bookmarkedIds.length,
+        completedQuizzes: _completedQuizzes,
+        overallAccuracyPercent: stats.overallAccuracyPercent,
+        streakDays: _streakDays,
+        challengeStreak: _challengeStreak,
+      );
+
   LearningStats get stats => LearningStats(
         wordsLearned: _learnedIds.length,
         streakDays: _streakDays,
@@ -165,6 +177,7 @@ class LearningController extends ChangeNotifier {
 
       _searchesToday = prefs.getInt(_searchesKey) ?? 0;
       _streakDays = prefs.getInt(_streakKey) ?? 1;
+      _lastActiveDate = prefs.getString(_lastActiveDateKey);
       _bestQuizScoreTaEn = prefs.getInt(_bestQuizTaEnKey) ?? 0;
       _bestQuizScoreEnTa = prefs.getInt(_bestQuizEnTaKey) ?? 0;
       _completedQuizzes = prefs.getInt(_quizzesCompletedKey) ?? 0;
@@ -316,8 +329,26 @@ class LearningController extends ChangeNotifier {
   }
 
   Future<void> _recordDailyActivity([int delta = 1]) async {
-    final key = LearningStats.formatDateKey(DateTime.now());
+    final now = DateTime.now();
+    final key = LearningStats.formatDateKey(now);
     _dailyActivity[key] = (_dailyActivity[key] ?? 0) + delta;
+
+    // Update consecutive active-day streak.
+    if (_lastActiveDate != key) {
+      final yesterdayKey = LearningStats.formatDateKey(
+        now.subtract(const Duration(days: 1)),
+      );
+      if (_lastActiveDate == yesterdayKey) {
+        _streakDays += 1;
+      } else if (_lastActiveDate != null) {
+        _streakDays = 1;
+      } else if (_streakDays < 1) {
+        _streakDays = 1;
+      }
+      _lastActiveDate = key;
+      await _persistInt(_streakKey, _streakDays);
+      await _persistString(_lastActiveDateKey, key);
+    }
 
     // Keep only the most recent 30 days to keep storage compact.
     if (_dailyActivity.length > 30) {
