@@ -980,6 +980,75 @@ void main() {
     expect(find.text('Card 1 of 3'), findsOneWidget);
   });
 
+  testWidgets(
+      'Bilingual flashcard flips with 3D animation between Tamil front and English meaning back',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+
+    // Front face shows Tamil word ("அமைதி") and hides English meaning
+    expect(find.byType(BilingualFlashcard), findsOneWidget);
+    expect(find.text('தமிழ் → EN'), findsOneWidget);
+    expect(find.text('அமைதி'), findsOneWidget);
+    expect(find.text('English Meaning'), findsNothing);
+    expect(
+      find.text('A state of being calm, peaceful, and untroubled.'),
+      findsNothing,
+    );
+
+    // Tap card to trigger 3D flip animation to the English back face
+    await tester.tap(find.byType(BilingualFlashcard));
+    await tester.pump(const Duration(milliseconds: 210));
+    await tester.pumpAndSettle();
+
+    expect(find.text('English Meaning'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+    expect(
+      find.text('A state of being calm, peaceful, and untroubled.'),
+      findsOneWidget,
+    );
+    expect(find.text('Example · எடுத்துக்காட்டு'), findsOneWidget);
+    expect(find.text('Hide Meaning'), findsOneWidget);
+
+    // Flip back to Tamil front
+    await tester.tap(find.byType(BilingualFlashcard));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைதி'), findsOneWidget);
+    expect(find.text('English Meaning'), findsNothing);
+
+    // Swap direction chip to EN -> தமிழ்
+    await tester.tap(find.byTooltip('Swap flashcard front language'));
+    await tester.pumpAndSettle();
+    expect(find.text('EN → தமிழ்'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+
+    // Next Card advances to Bridge and Previous returns to Serenity
+    await tester.tap(find.text('Next Card'));
+    await tester.pumpAndSettle();
+    expect(find.text('Card 2 of 36'), findsOneWidget);
+    expect(find.text('Bridge'), findsOneWidget);
+
+    await tester.tap(find.text('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('Card 1 of 36'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

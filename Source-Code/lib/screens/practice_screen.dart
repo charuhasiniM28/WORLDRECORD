@@ -34,6 +34,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
   _PracticeMode _mode = _PracticeMode.flashcards;
   int _cardIndex = 0;
   bool _revealed = false;
+  // Default to Tamil word on front and English meaning on back.
+  bool _tamilOnFront = true;
 
   int _quizIndex = 0;
   String? _selectedOptionId;
@@ -65,6 +67,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final options = <DictionaryEntry>[target, ...distractors];
     options.sort((a, b) => a.id.compareTo(b.id));
     return options;
+  }
+
+  void _prevCard(int total) {
+    _pronunciation.stop();
+    setState(() {
+      _cardIndex = (_cardIndex - 1 + total) % total;
+      _revealed = false;
+    });
   }
 
   void _nextCard(int total) {
@@ -153,187 +163,49 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               widget.controller.isLearned(entry.id);
                           return Column(
                             children: [
-                              Text(
-                                'Card ${(_cardIndex % entries.length) + 1} of ${entries.length}',
-                                style: theme.textTheme.labelMedium,
+                              Row(
+                                children: [
+                                  Text(
+                                    'Card ${(_cardIndex % entries.length) + 1} of ${entries.length}',
+                                    style: theme.textTheme.labelMedium,
+                                  ),
+                                  const Spacer(),
+                                  ActionChip(
+                                    avatar: Icon(
+                                      Icons.swap_horiz_rounded,
+                                      size: 16,
+                                      color: colors.primary,
+                                    ),
+                                    label: Text(
+                                      _tamilOnFront
+                                          ? 'தமிழ் → EN'
+                                          : 'EN → தமிழ்',
+                                      style: AppTypography.tamil(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        height: 1.25,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
+                                    tooltip: 'Swap flashcard front language',
+                                    onPressed: () {
+                                      _pronunciation.stop();
+                                      setState(() {
+                                        _tamilOnFront = !_tamilOnFront;
+                                        _revealed = false;
+                                      });
+                                    },
+                                  ),
+                                ],
                               ),
                               AppSpacing.gapSm,
-                              TransliaCard(
-                                variant: TransliaCardVariant.gradient,
-                                onTap: () =>
+                              BilingualFlashcard(
+                                entry: entry,
+                                isFlipped: _revealed,
+                                tamilOnFront: _tamilOnFront,
+                                pronunciationController: _pronunciation,
+                                onFlip: () =>
                                     setState(() => _revealed = !_revealed),
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: Column(
-                                    children: [
-                                      LanguageBadge(
-                                        label: entry.category,
-                                        backgroundColor: Colors.white
-                                            .withValues(alpha: 0.2),
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      AppSpacing.gapLg,
-                                      Text(
-                                        isTamilPrimary
-                                            ? entry.tamil
-                                            : entry.english,
-                                        style: isTamilPrimary
-                                            ? AppTypography.tamil(
-                                                fontSize: 34,
-                                                fontWeight: FontWeight.w700,
-                                                height: 1.35,
-                                                color: Colors.white,
-                                              )
-                                            : theme.textTheme.displayMedium
-                                                ?.copyWith(color: Colors.white),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      AppSpacing.gapXs,
-                                      Text(
-                                        entry.pronunciation,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.8),
-                                        ),
-                                      ),
-                                      AppSpacing.gapSm,
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          PronunciationIconButton(
-                                            controller: _pronunciation,
-                                            audioKey: 'card_en_${entry.id}',
-                                            text: entry.english,
-                                            language:
-                                                PronunciationLanguage.english,
-                                            foregroundColor: Colors.white,
-                                            backgroundColor: Colors.white
-                                                .withValues(alpha: 0.2),
-                                            size: 38,
-                                          ),
-                                          AppSpacing.hGapXs,
-                                          PronunciationIconButton(
-                                            controller: _pronunciation,
-                                            audioKey: 'card_ta_${entry.id}',
-                                            text: entry.tamil,
-                                            language:
-                                                PronunciationLanguage.tamil,
-                                            foregroundColor: Colors.white,
-                                            backgroundColor: Colors.white
-                                                .withValues(alpha: 0.2),
-                                            size: 38,
-                                          ),
-                                        ],
-                                      ),
-                                      AppSpacing.gapMd,
-                                      if (_revealed) ...[
-                                        Divider(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.28),
-                                        ),
-                                        AppSpacing.gapMd,
-                                        Text(
-                                          isTamilPrimary
-                                              ? entry.english
-                                              : entry.tamil,
-                                          style: isTamilPrimary
-                                              ? theme.textTheme.headlineMedium
-                                                  ?.copyWith(
-                                                  color: Colors.white,
-                                                )
-                                              : AppTypography.tamil(
-                                                  fontSize: 24,
-                                                  fontWeight: FontWeight.w700,
-                                                  height: 1.35,
-                                                  color: Colors.white,
-                                                ),
-                                        ),
-                                        AppSpacing.gapXs,
-                                        Text(
-                                          isTamilPrimary
-                                              ? entry.meaningEn
-                                              : entry.meaningTa,
-                                          style: isTamilPrimary
-                                              ? theme.textTheme.bodyMedium
-                                                  ?.copyWith(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.9),
-                                                )
-                                              : AppTypography.tamil(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w400,
-                                                  height: 1.5,
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.9),
-                                                ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        AppSpacing.gapMd,
-                                        Container(
-                                          width: double.infinity,
-                                          padding: const EdgeInsets.all(
-                                            AppSpacing.sm,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.14),
-                                            borderRadius: AppSpacing.borderSm,
-                                          ),
-                                          child: Column(
-                                            children: [
-                                              Text(
-                                                'Example · எடுத்துக்காட்டு',
-                                                style: AppTypography.tamil(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w600,
-                                                  height: 1.35,
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.8),
-                                                ),
-                                              ),
-                                              AppSpacing.gapXxs,
-                                              Text(
-                                                '“${entry.exampleEn}”',
-                                                style: theme.textTheme.bodySmall
-                                                    ?.copyWith(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.96),
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                '“${entry.exampleTa}”',
-                                                style: AppTypography.tamil(
-                                                  fontSize: 12.5,
-                                                  fontWeight: FontWeight.w400,
-                                                  height: 1.45,
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.9),
-                                                ),
-                                                textAlign: TextAlign.center,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ] else
-                                        Text(
-                                          'Tap card to reveal meaning · பொருள் காண்க',
-                                          style: AppTypography.tamil(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w500,
-                                            height: 1.4,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.82),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                    ],
-                                  ),
-                                ),
                               ),
                               AppSpacing.gapLg,
                               TransliaButton(
@@ -349,19 +221,27 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                     setState(() => _revealed = !_revealed),
                               ),
                               AppSpacing.gapSm,
+                              TransliaButton(
+                                label: isLearned ? 'Learned' : 'Mark Learned',
+                                icon: isLearned
+                                    ? Icons.check_circle_rounded
+                                    : Icons.school_outlined,
+                                variant: TransliaButtonVariant.secondary,
+                                fullWidth: true,
+                                onPressed: () =>
+                                    widget.controller.toggleLearned(entry.id),
+                              ),
+                              AppSpacing.gapSm,
                               Row(
                                 children: [
                                   Expanded(
                                     child: TransliaButton(
-                                      label: isLearned
-                                          ? 'Learned'
-                                          : 'Mark Learned',
-                                      icon: isLearned
-                                          ? Icons.check_circle_rounded
-                                          : Icons.school_outlined,
-                                      variant: TransliaButtonVariant.secondary,
-                                      onPressed: () => widget.controller
-                                          .toggleLearned(entry.id),
+                                      label: 'Previous',
+                                      icon: Icons.arrow_back_rounded,
+                                      variant: TransliaButtonVariant.outlined,
+                                      onPressed: entries.length > 1
+                                          ? () => _prevCard(entries.length)
+                                          : null,
                                     ),
                                   ),
                                   AppSpacing.hGapSm,

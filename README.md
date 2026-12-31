@@ -160,7 +160,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
-| **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + bilingual example preview + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
+| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`** (Tamil word front ↔ English meaning back with **`தமிழ் → EN` / `EN → தமிழ்`** side swap, audio pronunciation, **`Previous`** / **`Next Card`**, **`Mark Learned`**) and 4-option `Quick Quiz` with score tracking |
 | **Saved** | `SavedScreen` | Revisit banner with **`Review`** flashcard/quiz launch, live `NavigationBar` count badge, Tamil/English search, review-status & level filters, **Sort (`Default` / `A–Z` / `Category`)**, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
@@ -257,6 +257,16 @@ Full offline favorites management backed by `LearningController` (`translia_book
 
 ---
 
+## Bilingual 3D Flip Flashcards
+
+A reusable **`BilingualFlashcard`** widget (`lib/widgets/bilingual_flashcard.dart`) hosted inside **`PracticeScreen`** (`lib/screens/practice_screen.dart`):
+
+- **Smooth 3D Y-Axis Flip Animation:** Uses `AnimationController` (`420 ms`, `Curves.easeInOutCubic`) with perspective `Matrix4.rotationY` and counter-rotation on the back face so text is never mirrored.
+- **Tamil Front → English Meaning Back (Default):** Front displays the **Tamil word** (`Noto Sans Tamil`), transliteration, category/level badges, **Play/Pause** audio button, and flip cue. Back reveals the **English word**, part of speech, clear **English meaning**, bilingual **Example · எடுத்துக்காட்டு**, and English audio button.
+- **Side Swap & Navigation:** Includes a **`தமிழ் → EN` / `EN → தமிழ்`** chip to swap the starting side, **`Reveal Meaning` / `Hide Meaning`**, **`Mark Learned` / `Learned`**, **`Previous`**, and **`Next Card`** controls (stopping audio automatically when advancing).
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -340,6 +350,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   ├── utils/                  # Utility & helper functions
 │   │   │   └── validators.dart     # Name, email, password & confirm validators
 │   │   ├── widgets/                # Reusable design system widgets
+│   │   │   ├── bilingual_flashcard.dart # 3D Y-axis flip Tamil ↔ English flashcard
 │   │   │   ├── language_badge.dart # EN / TA pill badge
 │   │   │   ├── onboarding_illustration.dart # Vector dictionary feature illustrations
 │   │   │   ├── pronunciation_control.dart # Play/Pause/Stop pronunciation widgets
@@ -410,7 +421,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (48 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (49 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 
