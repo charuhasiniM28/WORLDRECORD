@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
+import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/models/vocabulary_category.dart';
 import 'package:translia/providers/learning_controller.dart';
@@ -391,6 +392,44 @@ void main() {
       final weak = first.evaluate('water book');
       expect(weak.grade, TranslationGrade.needsWork);
       expect(weak.missingKeywords, isNotEmpty);
+    });
+
+    test('QuizResult computes totals, breakdowns, and tiered feedback', () {
+      final s = DictionaryEntry.samples;
+      final result = QuizResult(
+        quizTitle: 'தமிழ் → EN Quiz',
+        isEnglishToTamil: false,
+        bestStreak: 2,
+        previousBestScore: 1,
+        answers: <QuizAnswerRecord>[
+          QuizAnswerRecord(entry: s[0], selectedOption: s[0], isCorrect: true),
+          QuizAnswerRecord(entry: s[1], selectedOption: s[1], isCorrect: true),
+          QuizAnswerRecord(entry: s[2], selectedOption: s[3], isCorrect: false),
+        ],
+      );
+
+      expect(result.totalQuestions, 3);
+      expect(result.correctCount, 2);
+      expect(result.incorrectCount, 1);
+      expect(result.totalScore, 2);
+      expect(result.bestScore, 2);
+      expect(result.isNewBestScore, isTrue);
+      expect(result.accuracyPercent, 67);
+      expect(result.performanceTitle, contains('Good Progress'));
+      expect(result.incorrectAnswers.single.entry.id, s[2].id);
+      expect(result.performanceTip, isNotEmpty);
+
+      final perfect = QuizResult(
+        quizTitle: 'EN → தமிழ் Quiz',
+        isEnglishToTamil: true,
+        bestStreak: 2,
+        answers: <QuizAnswerRecord>[
+          QuizAnswerRecord(entry: s[0], selectedOption: s[0], isCorrect: true),
+          QuizAnswerRecord(entry: s[1], selectedOption: s[1], isCorrect: true),
+        ],
+      );
+      expect(perfect.accuracyPercent, 100);
+      expect(perfect.performanceTitle, contains('Outstanding'));
     });
   });
 }

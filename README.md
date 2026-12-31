@@ -320,6 +320,18 @@ An interactive **`SentenceTranslationActivity`** widget (`lib/widgets/sentence_t
 
 ---
 
+## Quiz Result Screen
+
+A dedicated **`QuizResultScreen`** (`lib/screens/quiz_result_screen.dart`), backed by **`QuizResult`** and **`QuizAnswerRecord`** (`lib/models/quiz_result.dart`), opened via **`View Detailed Results`** after completing either the Tamil → English or English → Tamil quiz:
+
+- **Score Hero & Accuracy Ring:** Circular accuracy indicator (`XX%`), total score (`score / total`), **`Best Score`** badge (plus **`New Best!`** indicator), and tiered bilingual performance headline (`Outstanding!`, `Great Job!`, `Good Progress!`, or `Keep Practicing!`).
+- **Outcome Breakdown Cards:** Displays exact counts for **Correct**, **Incorrect**, and **Best Streak** side by side.
+- **Performance Feedback:** Tailored study guidance and direction-specific tip inside a dedicated feedback card.
+- **Filterable Answer Review:** Switch between **`All`**, **`Correct`**, and **`Incorrect`** answers; missed items show both **`Your answer`** and **`Correct answer`** with the meaning.
+- **Actions:** **`Retake Quiz`** (returns and restarts cleanly) and **`Done`**.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -368,6 +380,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── fill_blank_item.dart# Bilingual fill-in-the-blank sentences
 │   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
 │   │   │   ├── onboarding_item.dart# Bilingual onboarding slide model & content
+│   │   │   ├── quiz_result.dart    # QuizAnswerRecord, QuizResult & feedback tiers
 │   │   │   ├── recent_search.dart  # Persisted Tamil/English recent search item
 │   │   │   ├── sentence_translation_item.dart # Tamil → English sentences & evaluator
 │   │   │   ├── vocabulary_category.dart # 7 everyday bilingual topic definitions
@@ -387,6 +400,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── onboarding_screen.dart # 3-slide bilingual onboarding flow
 │   │   │   ├── practice_screen.dart# Flashcards & multiple-choice quick quiz
 │   │   │   ├── profile_screen.dart # Profile, preferences & logout/sign-in
+│   │   │   ├── quiz_result_screen.dart # Quiz score, breakdown & answer review
 │   │   │   ├── register_screen.dart# Registration with confirm-password validation
 │   │   │   ├── saved_screen.dart   # Bookmarked words list & empty state
 │   │   │   ├── splash_screen.dart  # Animated branded splash screen
@@ -481,7 +495,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (57 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (59 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/dictionary_entry.dart';
+import '../models/quiz_result.dart';
+import '../screens/quiz_result_screen.dart';
 import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import 'language_badge.dart';
@@ -60,6 +62,7 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
   int _streak = 0;
   int _bestStreak = 0;
   bool _completed = false;
+  final List<QuizAnswerRecord> _answerHistory = <QuizAnswerRecord>[];
 
   bool get _isEnglishToTamil => widget.direction == QuizDirection.englishToTamil;
 
@@ -77,6 +80,7 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
       _streak = 0;
       _bestStreak = 0;
       _completed = false;
+      _answerHistory.clear();
     }
   }
 
@@ -121,6 +125,13 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
     setState(() {
       _selectedOptionId = chosen.id;
       _answered += 1;
+      _answerHistory.add(
+        QuizAnswerRecord(
+          entry: target,
+          selectedOption: chosen,
+          isCorrect: isCorrect,
+        ),
+      );
       if (isCorrect) {
         _score += 1;
         _streak += 1;
@@ -156,7 +167,26 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
       _streak = 0;
       _bestStreak = 0;
       _completed = false;
+      _answerHistory.clear();
     });
+  }
+
+  void _openDetailedResults() {
+    final quizResult = QuizResult(
+      quizTitle: _isEnglishToTamil ? 'EN → தமிழ் Quiz' : 'தமிழ் → EN Quiz',
+      isEnglishToTamil: _isEnglishToTamil,
+      answers: List<QuizAnswerRecord>.from(_answerHistory),
+      bestStreak: _bestStreak,
+      previousBestScore: widget.bestScore,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => QuizResultScreen(
+          result: quizResult,
+          onRetake: _restartQuiz,
+        ),
+      ),
+    );
   }
 
   @override
@@ -269,8 +299,17 @@ class _TamilEnglishQuizState extends State<TamilEnglishQuiz> {
             ],
             AppSpacing.gapLg,
             TransliaButton(
+              label: 'View Detailed Results',
+              icon: Icons.assessment_outlined,
+              size: TransliaButtonSize.large,
+              fullWidth: true,
+              onPressed: _openDetailedResults,
+            ),
+            AppSpacing.gapSm,
+            TransliaButton(
               label: 'Restart Quiz',
               icon: Icons.replay_rounded,
+              variant: TransliaButtonVariant.outlined,
               size: TransliaButtonSize.large,
               fullWidth: true,
               onPressed: _restartQuiz,

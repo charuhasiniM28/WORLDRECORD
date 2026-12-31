@@ -6,8 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:translia/app.dart';
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
+import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/screens/quiz_result_screen.dart';
 import 'package:translia/screens/word_detail_screen.dart';
 import 'package:translia/services/auth_service.dart';
 import 'package:translia/services/pronunciation_service.dart';
@@ -1443,6 +1445,80 @@ void main() {
     expect(find.text('Practice Again'), findsOneWidget);
 
     pronunciation.dispose();
+  });
+
+  testWidgets(
+      'QuizResultScreen displays score, correct/incorrect counts, feedback, and answer filters',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final samples = DictionaryEntry.samples;
+    var retaken = false;
+    final result = QuizResult(
+      quizTitle: 'தமிழ் → EN Quiz',
+      isEnglishToTamil: false,
+      bestStreak: 2,
+      previousBestScore: 1,
+      answers: <QuizAnswerRecord>[
+        QuizAnswerRecord(
+          entry: samples[0],
+          selectedOption: samples[0],
+          isCorrect: true,
+        ),
+        QuizAnswerRecord(
+          entry: samples[1],
+          selectedOption: samples[1],
+          isCorrect: true,
+        ),
+        QuizAnswerRecord(
+          entry: samples[2],
+          selectedOption: samples[3],
+          isCorrect: false,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizResultScreen(
+          result: result,
+          onRetake: () => retaken = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz Results · வினாடி வினா முடிவுகள்'), findsOneWidget);
+    expect(find.text('67%'), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(find.text('New Best!'), findsOneWidget);
+    expect(find.text('Correct'), findsOneWidget);
+    expect(find.text('Incorrect'), findsOneWidget);
+    expect(find.text('Performance Feedback'), findsOneWidget);
+    expect(find.text('Good Progress! · நன்று!'), findsOneWidget);
+
+    // Filter to Incorrect answers only
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Incorrect (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('ஒளி'), findsOneWidget);
+    expect(find.text('Your answer: Wisdom'), findsOneWidget);
+    expect(find.text('Correct answer: Light'), findsOneWidget);
+    expect(find.text('அமைதி'), findsNothing);
+
+    // Filter to Correct answers only
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Correct (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைதி'), findsOneWidget);
+    expect(find.text('பாலம்'), findsOneWidget);
+    expect(find.text('ஒளி'), findsNothing);
+
+    // Tap Retake Quiz
+    await tester.tap(find.text('Retake Quiz'));
+    await tester.pumpAndSettle();
+    expect(retaken, isTrue);
   });
 
   testWidgets('Theme toggle switches between light and dark modes',
