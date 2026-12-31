@@ -6,9 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:translia/app.dart';
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
+import 'package:translia/models/learning_history_entry.dart';
 import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/screens/learning_history_screen.dart';
 import 'package:translia/screens/progress_dashboard_screen.dart';
 import 'package:translia/screens/quiz_result_screen.dart';
 import 'package:translia/screens/word_detail_screen.dart';
@@ -1565,6 +1567,63 @@ void main() {
     expect(find.text('Advanced'), findsOneWidget);
     expect(find.text('Quiz Performance'), findsOneWidget);
     expect(find.text('Best தமிழ் → EN Score'), findsOneWidget);
+
+    controller.dispose();
+  });
+
+  testWidgets(
+      'LearningHistoryScreen filters words, translations, and activities and revisits words',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.initialize();
+    await controller.toggleLearned('serenity');
+    await controller.recordSearch('பாலம்');
+    await controller.recordCompletedActivity(
+      type: LearningActivityType.wordMatch,
+      title: 'Tamil ↔ English Match',
+      subtitle: 'Matched 5 pairs (100%)',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LearningHistoryScreen(controller: controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learning History · கற்றல் வரலாறு'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+    expect(find.text('பாலம்'), findsOneWidget);
+    expect(find.text('Tamil ↔ English Match'), findsOneWidget);
+
+    // Filter to Activities only
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Activities (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tamil ↔ English Match'), findsOneWidget);
+    expect(find.text('Serenity'), findsNothing);
+
+    // Filter to Words only and revisit Serenity -> opens WordDetailScreen
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Words (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Serenity'), findsOneWidget);
+    await tester.tap(find.text('Serenity'));
+    await tester.pumpAndSettle();
+    expect(find.text('Word Details · சொல் விவரம்'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Clear learning history via confirmation dialog
+    await tester.tap(find.byTooltip('Clear learning history'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear All'));
+    await tester.pumpAndSettle();
+    expect(find.text('No learning history yet'), findsOneWidget);
 
     controller.dispose();
   });

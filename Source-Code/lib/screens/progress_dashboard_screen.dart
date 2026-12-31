@@ -7,6 +7,7 @@ import '../models/learning_stats.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'learning_history_screen.dart';
 
 /// Dedicated Learning Progress Dashboard presenting vocabulary mastery,
 /// learned words, completed quizzes, overall accuracy, level breakdown, and
@@ -308,6 +309,22 @@ class ProgressDashboardScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
+                    ),
+                    AppSpacing.gapMd,
+                    TransliaButton(
+                      label: 'View Learning History',
+                      icon: Icons.history_rounded,
+                      variant: TransliaButtonVariant.outlined,
+                      fullWidth: true,
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => LearningHistoryScreen(
+                              controller: controller,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     AppSpacing.gapMd,
                   ],

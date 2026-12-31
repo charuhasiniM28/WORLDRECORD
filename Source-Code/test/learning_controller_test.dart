@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
+import 'package:translia/models/learning_history_entry.dart';
 import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/models/vocabulary_category.dart';
@@ -468,6 +469,53 @@ void main() {
       expect(reloaded.stats.completedQuizzes, 2);
       expect(reloaded.stats.overallAccuracyPercent, 80);
       expect(reloaded.stats.todayActivityCount(), 4);
+    });
+
+    test(
+        'logs studied words, translations, and completed activities in learningHistory',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      expect(controller.learningHistory, isEmpty);
+
+      await controller.toggleLearned('wisdom');
+      await controller.recordSearch('ஒளி');
+      await controller.recordQuizScore(
+        englishToTamil: false,
+        score: 3,
+        totalQuestions: 4,
+      );
+      await controller.recordCompletedActivity(
+        type: LearningActivityType.wordMatch,
+        title: 'Tamil ↔ English Match',
+        subtitle: 'Matched 5 pairs (100%)',
+      );
+
+      expect(controller.learningHistory, hasLength(4));
+      expect(
+        controller.learningHistory.map((e) => e.type).toList(),
+        [
+          LearningActivityType.wordMatch,
+          LearningActivityType.quiz,
+          LearningActivityType.translation,
+          LearningActivityType.wordStudied,
+        ],
+      );
+      expect(controller.learningHistory[2].isTamilQuery, isTrue);
+
+      // Persists across instances
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.learningHistory, hasLength(4));
+
+      // Remove single entry & clear all
+      final firstId = reloaded.learningHistory.first.id;
+      await reloaded.removeHistoryEntry(firstId);
+      expect(reloaded.learningHistory, hasLength(3));
+
+      await reloaded.clearLearningHistory();
+      expect(reloaded.learningHistory, isEmpty);
     });
   });
 }

@@ -5,6 +5,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
 
 /// User profile, learning summary, theme/language settings, and session actions.
@@ -168,6 +169,28 @@ class ProfileScreen extends StatelessWidget {
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => ProgressDashboardScreen(
+                                    controller: learningController,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const Divider(),
+                          ListTile(
+                            leading: Icon(
+                              Icons.history_rounded,
+                              color: colors.primary,
+                            ),
+                            title: const Text('Learning History'),
+                            subtitle: Text(
+                              '${learningController.learningHistory.length} logged items',
+                            ),
+                            trailing:
+                                const Icon(Icons.chevron_right_rounded),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => LearningHistoryScreen(
                                     controller: learningController,
                                   ),
                                 ),

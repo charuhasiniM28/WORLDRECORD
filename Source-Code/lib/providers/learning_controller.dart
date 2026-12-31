@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/dictionary_entry.dart';
+import '../models/learning_history_entry.dart';
 import '../models/learning_stats.dart';
 import '../models/recent_search.dart';
 
@@ -27,6 +28,7 @@ class LearningController extends ChangeNotifier {
   static const String _quizCorrectKey = 'translia_quiz_correct_total';
   static const String _quizTotalKey = 'translia_quiz_questions_total';
   static const String _dailyActivityKey = 'translia_daily_activity_map';
+  static const String _learningHistoryKey = 'translia_learning_history_log';
   static final RegExp _tamilUnicode = RegExp(r'[\u0B80-\u0BFF]');
 
   final List<DictionaryEntry> _entries;
@@ -46,6 +48,8 @@ class LearningController extends ChangeNotifier {
   int _quizCorrectTotal = 0;
   int _quizQuestionsTotal = 0;
   final Map<String, int> _dailyActivity = <String, int>{};
+  final List<LearningHistoryEntry> _learningHistory = <LearningHistoryEntry>[];
+  int _historySeq = 0;
   bool _isInitialized = false;
 
   LanguageDirection get direction => _direction;
@@ -57,6 +61,8 @@ class LearningController extends ChangeNotifier {
   int get quizCorrectTotal => _quizCorrectTotal;
   int get quizQuestionsTotal => _quizQuestionsTotal;
   Map<String, int> get dailyActivity => Map.unmodifiable(_dailyActivity);
+  List<LearningHistoryEntry> get learningHistory =>
+      List.unmodifiable(_learningHistory);
   List<DictionaryEntry> get entries => List.unmodifiable(_entries);
   List<String> get recentEnglishSearches =>
       List.unmodifiable(_recentEnglishSearches);
@@ -154,6 +160,22 @@ class LearningController extends ChangeNotifier {
           });
         } catch (_) {
           // Ignore corrupted activity payload cleanly.
+        }
+      }
+
+      final savedLearningHistory = prefs.getStringList(_learningHistoryKey);
+      if (savedLearningHistory != null) {
+        _learningHistory.clear();
+        for (final raw in savedLearningHistory) {
+          try {
+            final map = jsonDecode(raw) as Map<String, dynamic>;
+            final item = LearningHistoryEntry.fromJson(map);
+            if (item.title.isNotEmpty) {
+              _learningHistory.add(item);
+            }
+          } catch (_) {
+            // Skip malformed history items gracefully.
+          }
         }
       }
 
@@ -270,6 +292,41 @@ class LearningController extends ChangeNotifier {
     await _persistString(_dailyActivityKey, jsonEncode(_dailyActivity));
   }
 
+  String _nextHistoryId() {
+    _historySeq += 1;
+    return '${DateTime.now().microsecondsSinceEpoch}_$_historySeq';
+  }
+
+  Future<void> recordHistoryEntry(LearningHistoryEntry entry) async {
+    _learningHistory.insert(0, entry);
+    if (_learningHistory.length > 50) {
+      _learningHistory.removeRange(50, _learningHistory.length);
+    }
+    notifyListeners();
+    await _persistStringList(
+      _learningHistoryKey,
+      _learningHistory.map((item) => jsonEncode(item.toJson())).toList(),
+    );
+  }
+
+  Future<void> removeHistoryEntry(String id) async {
+    final before = _learningHistory.length;
+    _learningHistory.removeWhere((item) => item.id == id);
+    if (_learningHistory.length == before) return;
+    notifyListeners();
+    await _persistStringList(
+      _learningHistoryKey,
+      _learningHistory.map((item) => jsonEncode(item.toJson())).toList(),
+    );
+  }
+
+  Future<void> clearLearningHistory() async {
+    if (_learningHistory.isEmpty) return;
+    _learningHistory.clear();
+    notifyListeners();
+    await _persistStringList(_learningHistoryKey, const <String>[]);
+  }
+
   Future<void> recordSearch(String query) async {
     final trimmed = query.trim();
     _searchQuery = trimmed;
@@ -277,10 +334,22 @@ class LearningController extends ChangeNotifier {
       _searchesToday += 1;
       await _persistInt(_searchesKey, _searchesToday);
       await _recordDailyActivity();
-      final inferredDirection = _tamilUnicode.hasMatch(trimmed)
+      final isTamil = _tamilUnicode.hasMatch(trimmed);
+      final inferredDirection = isTamil
           ? LanguageDirection.tamilToEnglish
           : _direction;
       await _addUnifiedRecentSearch(trimmed, inferredDirection);
+      await recordHistoryEntry(
+        LearningHistoryEntry(
+          id: _nextHistoryId(),
+          type: LearningActivityType.translation,
+          title: trimmed,
+          subtitle: inferredDirection.title,
+          timestamp: DateTime.now(),
+          isTamilQuery: inferredDirection == LanguageDirection.tamilToEnglish,
+        ),
+      );
+      return;
     }
     notifyListeners();
   }
@@ -297,9 +366,18 @@ class LearningController extends ChangeNotifier {
     }
     await _addUnifiedRecentSearch(trimmed, LanguageDirection.englishToTamil);
     await _recordDailyActivity();
-    notifyListeners();
     await _persistInt(_searchesKey, _searchesToday);
     await _persistStringList(_recentEnglishKey, _recentEnglishSearches);
+    await recordHistoryEntry(
+      LearningHistoryEntry(
+        id: _nextHistoryId(),
+        type: LearningActivityType.translation,
+        title: trimmed,
+        subtitle: LanguageDirection.englishToTamil.title,
+        timestamp: DateTime.now(),
+        isTamilQuery: false,
+      ),
+    );
   }
 
   Future<void> clearRecentEnglishSearches() async {
@@ -320,9 +398,18 @@ class LearningController extends ChangeNotifier {
     }
     await _addUnifiedRecentSearch(trimmed, LanguageDirection.tamilToEnglish);
     await _recordDailyActivity();
-    notifyListeners();
     await _persistInt(_searchesKey, _searchesToday);
     await _persistStringList(_recentTamilKey, _recentTamilSearches);
+    await recordHistoryEntry(
+      LearningHistoryEntry(
+        id: _nextHistoryId(),
+        type: LearningActivityType.translation,
+        title: trimmed,
+        subtitle: LanguageDirection.tamilToEnglish.title,
+        timestamp: DateTime.now(),
+        isTamilQuery: true,
+      ),
+    );
   }
 
   Future<void> removeRecentSearch(RecentSearchItem target) async {
@@ -416,17 +503,71 @@ class LearningController extends ChangeNotifier {
         await _persistInt(_bestQuizTaEnKey, score);
       }
     }
-    notifyListeners();
+    final pct = totalQuestions > 0
+        ? ' (${((score / totalQuestions) * 100).round()}%)'
+        : '';
+    await recordHistoryEntry(
+      LearningHistoryEntry(
+        id: _nextHistoryId(),
+        type: LearningActivityType.quiz,
+        title: englishToTamil ? 'EN → தமிழ் Quiz' : 'தமிழ் → EN Quiz',
+        subtitle: totalQuestions > 0
+            ? 'Score: $score / $totalQuestions$pct'
+            : 'Score: $score',
+        timestamp: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> recordCompletedActivity({
+    required LearningActivityType type,
+    required String title,
+    required String subtitle,
+    String? detail,
+  }) async {
+    await _recordDailyActivity();
+    await recordHistoryEntry(
+      LearningHistoryEntry(
+        id: _nextHistoryId(),
+        type: type,
+        title: title,
+        subtitle: subtitle,
+        detail: detail,
+        timestamp: DateTime.now(),
+      ),
+    );
   }
 
   Future<void> toggleLearned(String id) async {
     final added = _learnedIds.add(id);
     if (!added) {
       _learnedIds.remove(id);
+      notifyListeners();
     } else {
       await _recordDailyActivity();
+      DictionaryEntry? match;
+      for (final entry in _entries) {
+        if (entry.id == id) {
+          match = entry;
+          break;
+        }
+      }
+      if (match != null) {
+        await recordHistoryEntry(
+          LearningHistoryEntry(
+            id: _nextHistoryId(),
+            type: LearningActivityType.wordStudied,
+            title: match.english,
+            subtitle: match.tamil,
+            entryId: match.id,
+            detail: match.level.label,
+            timestamp: DateTime.now(),
+          ),
+        );
+      } else {
+        notifyListeners();
+      }
     }
-    notifyListeners();
     await _persistStringList(_learnedKey, _learnedIds.toList());
   }
 

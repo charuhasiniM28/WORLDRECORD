@@ -339,7 +339,18 @@ A dedicated **`ProgressDashboardScreen`** (`lib/screens/progress_dashboard_scree
 - **Mastery Hero Card:** Circular vocabulary mastery ring (`wordsLearned / 36`), streak days, and saved favorites count.
 - **Key Metrics Grid:** Displays **Words Learned**, **Quizzes Done**, overall **Quiz Accuracy %**, and **Active Today** count.
 - **7-Day Daily Learning Activity Chart:** Proportional vertical bar chart tracking daily activity (`translia_daily_activity_map`, rolling 30-day history) automatically updated on searches, learned words, and completed quizzes, with **Today** highlighted.
-- **Mastery by Level & Quiz Performance:** Progress bars for **Beginner**, **Intermediate**, and **Advanced**, plus persisted **`Correct / Total Answers`**, **`Best தமிழ் → EN Score`**, and **`Best EN → தமிழ் Score`** (`translia_quizzes_completed`, `translia_quiz_correct_total`, `translia_quiz_questions_total`).
+- **Mastery by Level & Quiz Performance:** Progress bars for **Beginner**, **Intermediate**, and **Advanced**, plus persisted **`Correct / Total Answers`**, **`Best தமிழ் → EN Score`**, **`Best EN → தமிழ் Score`**, and a **`View Learning History`** button.
+
+---
+
+## Learning History Screen
+
+A dedicated chronological timeline (`lib/screens/learning_history_screen.dart`), backed by **`LearningHistoryEntry`** and **`LearningActivityType`** (`lib/models/learning_history_entry.dart`), accessible from **`ProgressDashboardScreen`** (**`View Learning History`**) and **`ProfileScreen`** (**`Learning History`**):
+
+- **Automatic Activity Logging:** Persists up to 50 recent entries under `translia_learning_history_log` whenever you study/learn a word, run a Tamil or English translation lookup, complete a quiz, or finish a **`Word Match`** round.
+- **Summary Counts, Search & Filters:** Shows counts for **Words**, **Translations**, and **Activities**, live search across Tamil/English titles and activity types, and **`All` / `Words` / `Translations` / `Activities`** filter chips.
+- **One-Tap Revisit:** Tapping a studied word or matching lookup opens **`WordDetailScreen`** directly; partial translation lookups reopen the matching directional search screen pre-filled with your query.
+- **Manage History:** Supports per-item **`×`** removal and a **`Clear All`** confirmation dialog (keeping bookmarks and aggregate dashboard totals intact).
 
 ---
 
@@ -389,6 +400,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── auth_user.dart      # AuthUser, AuthSession & AuthException
 │   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
 │   │   │   ├── fill_blank_item.dart# Bilingual fill-in-the-blank sentences
+│   │   │   ├── learning_history_entry.dart # Studied words, lookups & activities log
 │   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
 │   │   │   ├── onboarding_item.dart# Bilingual onboarding slide model & content
 │   │   │   ├── quiz_result.dart    # QuizAnswerRecord, QuizResult & feedback tiers
@@ -405,6 +417,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
 │   │   │   ├── english_to_tamil_search_screen.dart # Dedicated English → Tamil search
 │   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
+│   │   │   ├── learning_history_screen.dart # Chronological history & revisit log
 │   │   │   ├── level_words_screen.dart # Words browser for a proficiency level
 │   │   │   ├── login_screen.dart   # Email/password login with auth feedback
 │   │   │   ├── main_shell.dart     # 5-tab Material 3 bottom navigation shell
@@ -507,7 +520,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (61 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (63 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

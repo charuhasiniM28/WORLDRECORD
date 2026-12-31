@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/dictionary_entry.dart';
+import '../models/learning_history_entry.dart';
 import '../providers/learning_controller.dart';
 import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
@@ -343,6 +344,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       WordMatchingActivity(
                         entries: entries,
                         pronunciationController: _pronunciation,
+                        onRoundCompleted: (matched, attempts) {
+                          final accuracy = attempts == 0
+                              ? 0
+                              : ((matched / attempts) * 100).round();
+                          widget.controller.recordCompletedActivity(
+                            type: LearningActivityType.wordMatch,
+                            title: 'Tamil ↔ English Match',
+                            subtitle: 'Matched $matched pairs ($accuracy%)',
+                            detail: '$attempts attempts',
+                          );
+                        },
                       ),
                     ] else ...[
                       SentenceTranslationActivity(
