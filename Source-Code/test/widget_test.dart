@@ -906,6 +906,80 @@ void main() {
     expect(find.text('Browse Dictionary'), findsOneWidget);
   });
 
+  testWidgets(
+      'Saved word screen supports review status filter, sorting, and flashcard revisit',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Bookmark 'Serenity' and 'Light' (Bridge is bookmarked by default)
+    await tester.tap(find.text('Dictionary'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark word').first); // Serenity
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark word').first); // Light
+    await tester.pumpAndSettle();
+
+    // Jump to Saved Words via the Home 'Saved Words' stat card
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Saved Words'));
+    await tester.tap(find.text('Saved Words'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Revisit Favorites · மீள்பார்வை'), findsOneWidget);
+    expect(find.text('3 saved'), findsOneWidget);
+
+    // Filter by review status: Learned
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Learned (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Serenity'), findsNothing);
+
+    // Reset back to All
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All (3)'));
+    await tester.pumpAndSettle();
+
+    // Sort alphabetically A–Z
+    await tester.tap(find.byTooltip('Sort saved words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sort: A–Z'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sorted by A–Z'), findsOneWidget);
+
+    // Search saved words using Tamil script
+    await tester.enterText(find.byType(TextField), 'பாலம்');
+    await tester.pumpAndSettle();
+    expect(find.text('Bridge'), findsOneWidget);
+    expect(find.text('Serenity'), findsNothing);
+
+    await tester.tap(find.byTooltip('Clear saved filter'));
+    await tester.pumpAndSettle();
+
+    // Launch Review Saved flashcards/quiz mode
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review Saved · மீள்பார்வை'), findsOneWidget);
+    expect(find.text('Card 1 of 3'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

@@ -17,6 +17,7 @@ class ProfileScreen extends StatelessWidget {
     this.onReplayOnboarding,
     this.onOpenLogin,
     this.onLogout,
+    this.onOpenSaved,
   });
 
   final LearningController learningController;
@@ -26,6 +27,7 @@ class ProfileScreen extends StatelessWidget {
   final VoidCallback? onReplayOnboarding;
   final VoidCallback? onOpenLogin;
   final VoidCallback? onLogout;
+  final VoidCallback? onOpenSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +130,7 @@ class ProfileScreen extends StatelessWidget {
                           child: _MiniMetric(
                             value: '${stats.savedWords}',
                             label: 'Saved',
+                            onTap: onOpenSaved,
                           ),
                         ),
                         AppSpacing.hGapSm,
@@ -229,10 +232,11 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _MiniMetric extends StatelessWidget {
-  const _MiniMetric({required this.value, required this.label});
+  const _MiniMetric({required this.value, required this.label, this.onTap});
 
   final String value;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +247,7 @@ class _MiniMetric extends StatelessWidget {
         horizontal: AppSpacing.sm,
         vertical: AppSpacing.md,
       ),
+      onTap: onTap,
       child: Column(
         children: [
           Text(

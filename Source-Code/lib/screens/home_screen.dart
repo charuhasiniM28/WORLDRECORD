@@ -25,6 +25,7 @@ class HomeScreen extends StatefulWidget {
     this.onReplayOnboarding,
     this.onOpenLogin,
     this.onLogout,
+    this.onOpenSaved,
   });
 
   final AuthSession? session;
@@ -33,6 +34,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onReplayOnboarding;
   final VoidCallback? onOpenLogin;
   final VoidCallback? onLogout;
+  final VoidCallback? onOpenSaved;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -265,7 +267,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     AppSpacing.gapSm,
                     _DailyGoalCard(stats: stats),
                     AppSpacing.gapSm,
-                    _StatsGrid(stats: stats),
+                    _StatsGrid(
+                      stats: stats,
+                      onTapSaved: widget.onOpenSaved,
+                    ),
                     AppSpacing.gapXl,
                     VocabularyLevelsSection(
                       controller: _controller,
@@ -855,9 +860,10 @@ class _DailyGoalCard extends StatelessWidget {
 }
 
 class _StatsGrid extends StatelessWidget {
-  const _StatsGrid({required this.stats});
+  const _StatsGrid({required this.stats, this.onTapSaved});
 
   final LearningStats stats;
+  final VoidCallback? onTapSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -899,6 +905,7 @@ class _StatsGrid extends StatelessWidget {
                 label: 'Saved Words',
                 accent: colors.secondary,
                 background: colors.secondaryContainer,
+                onTap: onTapSaved,
               ),
             ),
             AppSpacing.hGapSm,
@@ -925,6 +932,7 @@ class _StatTile extends StatelessWidget {
     required this.label,
     required this.accent,
     required this.background,
+    this.onTap,
   });
 
   final IconData icon;
@@ -932,6 +940,7 @@ class _StatTile extends StatelessWidget {
   final String label;
   final Color accent;
   final Color background;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -939,6 +948,7 @@ class _StatTile extends StatelessWidget {
 
     return TransliaCard(
       padding: AppSpacing.compactCardPadding,
+      onTap: onTap,
       child: Row(
         children: [
           Container(

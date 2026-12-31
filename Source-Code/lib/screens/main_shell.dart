@@ -59,6 +59,7 @@ class _MainShellState extends State<MainShell> {
         onReplayOnboarding: widget.onReplayOnboarding,
         onOpenLogin: widget.onOpenLogin,
         onLogout: widget.onLogout,
+        onOpenSaved: () => _selectTab(3),
       ),
       DictionaryScreen(controller: widget.learningController),
       PracticeScreen(controller: widget.learningController),
@@ -74,6 +75,7 @@ class _MainShellState extends State<MainShell> {
         onReplayOnboarding: widget.onReplayOnboarding,
         onOpenLogin: widget.onOpenLogin,
         onLogout: widget.onLogout,
+        onOpenSaved: () => _selectTab(3),
       ),
     ];
 

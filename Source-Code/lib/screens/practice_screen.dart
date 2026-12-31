@@ -15,10 +15,14 @@ class PracticeScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.pronunciationController,
+    this.customEntries,
+    this.title,
   });
 
   final LearningController controller;
   final PronunciationController? pronunciationController;
+  final List<DictionaryEntry>? customEntries;
+  final String? title;
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
@@ -53,11 +57,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   List<DictionaryEntry> _quizOptions(
-    List<DictionaryEntry> entries,
+    List<DictionaryEntry> allEntries,
     DictionaryEntry target,
   ) {
     final distractors =
-        entries.where((e) => e.id != target.id).take(3).toList();
+        allEntries.where((e) => e.id != target.id).take(3).toList();
     final options = <DictionaryEntry>[target, ...distractors];
     options.sort((a, b) => a.id.compareTo(b.id));
     return options;
@@ -98,12 +102,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
-        final entries = widget.controller.entries;
+        final allEntries = widget.controller.entries;
+        final entries =
+            widget.customEntries != null && widget.customEntries!.isNotEmpty
+                ? widget.customEntries!
+                : allEntries;
         final direction = widget.controller.direction;
         final isTamilPrimary = direction == LanguageDirection.tamilToEnglish;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Practice · பயிற்சி')),
+          appBar: AppBar(title: Text(widget.title ?? 'Practice · பயிற்சி')),
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -374,7 +382,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       Builder(
                         builder: (context) {
                           final target = entries[_quizIndex % entries.length];
-                          final options = _quizOptions(entries, target);
+                          final options = _quizOptions(allEntries, target);
                           final answered = _selectedOptionId != null;
 
                           return Column(

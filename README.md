@@ -161,7 +161,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
 | **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + bilingual example preview + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
-| **Saved** | `SavedScreen` | Bookmarked favorites with live `NavigationBar` count badge, search & level filter, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
+| **Saved** | `SavedScreen` | Revisit banner with **`Review`** flashcard/quiz launch, live `NavigationBar` count badge, Tamil/English search, review-status & level filters, **Sort (`Default` / `A–Z` / `Category`)**, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
 ---
@@ -250,8 +250,9 @@ A unified persisted history section (`lib/widgets/recent_searches_section.dart`)
 Full offline favorites management backed by `LearningController` (`translia_bookmarked_words` in `shared_preferences`) and **`SavedScreen`** (`lib/screens/saved_screen.dart`):
 
 - **Save & Remove Everywhere:** Toggle bookmarks from `HomeScreen`, `DictionaryScreen`, `WordDetailScreen`, `EnglishToTamilSearchScreen`, `TamilToEnglishSearchScreen`, `CategoryWordsScreen`, and `LevelWordsScreen` using `toggleBookmark`, `addBookmark`, `removeBookmark`, and `clearBookmarks`.
-- **Live Navigation Badge:** The **Saved** tab icon in `MainShell` displays a live Material 3 count `Badge` whenever favorites are saved.
-- **Filter, Listen & Manage:** `SavedScreen` supports live Tamil/English search, **level filter chips** (`All`, `Beginner`, `Intermediate`, `Advanced`), **Play/Pause** pronunciation buttons, swipe-to-remove (`Dismissible`) or tap-to-remove with an **`Undo`** snackbar, and a **`Clear All`** confirmation dialog.
+- **Quick Entry & Live Badge:** Jump straight to `SavedScreen` from the **Saved** tab (with a live Material 3 count `Badge`), the **`Saved Words`** stat card on `HomeScreen`, or the **`Saved`** metric card on `ProfileScreen`.
+- **Search, Filter & Sort:** Search saved vocabulary in **English or Tamil**, filter by **review status** (`All`, `To Review`, `Learned`) and **level** (`All`, `Beginner`, `Intermediate`, `Advanced`), and sort by **`Default`**, **`A–Z`**, or **`Category`**, with a one-tap **`Reset Filters`** action when nothing matches.
+- **Revisit & Manage:** Displays a **`Revisit Favorites · மீள்பார்வை`** progress banner with a **`Review`** button that launches `PracticeScreen` scoped to your saved words (while sourcing quiz distractors from the full catalog), **Play/Pause** pronunciation buttons, swipe/tap removal with an **`Undo`** snackbar, and a **`Clear All`** confirmation dialog.
 - **Empty State:** Friendly prompt with a **`Browse Dictionary`** button when no words are saved.
 
 ---
@@ -409,7 +410,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (47 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (48 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 
