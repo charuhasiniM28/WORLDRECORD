@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/app.dart';
 import 'package:translia/models/dictionary_entry.dart';
+import 'package:translia/models/fill_blank_item.dart';
 import 'package:translia/providers/learning_controller.dart';
 import 'package:translia/screens/word_detail_screen.dart';
 import 'package:translia/services/auth_service.dart';
@@ -1197,6 +1198,84 @@ void main() {
 
     pronunciation.dispose();
     learning.dispose();
+  });
+
+  testWidgets(
+      'Fill in the blanks activity supports bilingual word bank, hints, typing, feedback, and results',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final fakeEngine = _WidgetFakePronunciationEngine();
+    final pronunciation = PronunciationController(engine: fakeEngine);
+    final items = FillBlankItem.samples.take(2).toList();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: FillInBlanksActivity(
+              pronunciationController: pronunciation,
+              items: items,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Default EN -> தமிழ் mode: English clue + Tamil blank
+    expect(find.byType(FillInBlanksActivity), findsOneWidget);
+    expect(find.text('Sentence 1 of 2'), findsOneWidget);
+    expect(
+      find.text('“I walk in the park every morning.”'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('நான் தினமும் _____ பூங்காவில் நடக்கிறேன்.'),
+      findsOneWidget,
+    );
+
+    // Toggle Hint
+    await tester.tap(find.text('Hint'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Early part of the day'), findsOneWidget);
+
+    // Tap correct Tamil option chip ("காலை")
+    await tester.tap(find.widgetWithText(ActionChip, 'காலை'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct! · சரியான பதில்!'), findsOneWidget);
+    expect(find.text('Score: 1 / 1'), findsOneWidget);
+
+    // Advance to sentence 2 and type a wrong Tamil answer
+    await tester.tap(find.text('Next Sentence'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'தவறு');
+    await tester.tap(find.text('Check'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not quite · தவறான பதில்'), findsOneWidget);
+    expect(find.text('Missing word: வணக்கம்'), findsOneWidget);
+
+    // View results summary
+    await tester.tap(find.text('View Results'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activity Complete · பயிற்சி முடிந்தது'), findsOneWidget);
+    expect(find.text('Score: 1 / 2'), findsOneWidget);
+
+    // Practice Again and switch to தமிழ் -> EN mode
+    await tester.tap(find.text('Practice Again'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'தமிழ் → EN'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('I walk in the park every _____.'),
+      findsOneWidget,
+    );
+
+    pronunciation.dispose();
   });
 
   testWidgets('Theme toggle switches between light and dark modes',

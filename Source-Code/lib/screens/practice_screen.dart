@@ -6,7 +6,7 @@ import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 
-enum _PracticeMode { flashcards, quiz }
+enum _PracticeMode { flashcards, quiz, fillBlanks }
 
 /// Interactive bilingual practice screen featuring flip flashcards and a
 /// multiple-choice quick quiz backed by Translia's dictionary entries.
@@ -101,19 +101,36 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           child: ChoiceChip(
                             label: const Center(child: Text('Flashcards')),
                             selected: _mode == _PracticeMode.flashcards,
-                            onSelected: (_) => setState(
-                              () => _mode = _PracticeMode.flashcards,
-                            ),
+                            onSelected: (_) {
+                              _pronunciation.stop();
+                              setState(
+                                () => _mode = _PracticeMode.flashcards,
+                              );
+                            },
                           ),
                         ),
-                        AppSpacing.hGapSm,
+                        AppSpacing.hGapXs,
                         Expanded(
                           child: ChoiceChip(
                             label: const Center(child: Text('Quick Quiz')),
                             selected: _mode == _PracticeMode.quiz,
-                            onSelected: (_) => setState(
-                              () => _mode = _PracticeMode.quiz,
-                            ),
+                            onSelected: (_) {
+                              _pronunciation.stop();
+                              setState(() => _mode = _PracticeMode.quiz);
+                            },
+                          ),
+                        ),
+                        AppSpacing.hGapXs,
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Center(child: Text('Fill Blanks')),
+                            selected: _mode == _PracticeMode.fillBlanks,
+                            onSelected: (_) {
+                              _pronunciation.stop();
+                              setState(
+                                () => _mode = _PracticeMode.fillBlanks,
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -222,7 +239,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           );
                         },
                       ),
-                    ] else ...[
+                    ] else if (_mode == _PracticeMode.quiz) ...[
                       Row(
                         children: [
                           Expanded(
@@ -301,6 +318,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             score: score,
                           ),
                         ),
+                    ] else ...[
+                      FillInBlanksActivity(
+                        pronunciationController: _pronunciation,
+                      ),
                     ],
                   ],
                 ),

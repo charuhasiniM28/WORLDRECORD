@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/models/dictionary_entry.dart';
+import 'package:translia/models/fill_blank_item.dart';
 import 'package:translia/models/vocabulary_category.dart';
 import 'package:translia/providers/learning_controller.dart';
 
@@ -324,6 +325,36 @@ void main() {
       await reloaded.initialize();
       expect(reloaded.bestQuizScoreEnTa, 7);
       expect(reloaded.bestQuizScoreTaEn, 9);
+    });
+
+    test('FillBlankItem samples have valid bilingual blanks and 4 options', () {
+      expect(FillBlankItem.samples.length, greaterThanOrEqualTo(10));
+      for (final item in FillBlankItem.samples) {
+        expect(item.englishBlank, contains('_____'), reason: item.id);
+        expect(item.tamilBlank, contains('_____'), reason: item.id);
+        expect(item.englishOptions, hasLength(4), reason: item.id);
+        expect(item.tamilOptions, hasLength(4), reason: item.id);
+        expect(
+          item.englishOptions,
+          contains(item.englishAnswer),
+          reason: item.id,
+        );
+        expect(
+          item.tamilOptions,
+          contains(item.tamilAnswer),
+          reason: item.id,
+        );
+        expect(
+          item.englishSentence,
+          contains(item.englishAnswer),
+          reason: item.id,
+        );
+        expect(
+          item.tamilSentence,
+          contains(item.tamilAnswer),
+          reason: item.id,
+        );
+      }
     });
   });
 }
