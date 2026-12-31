@@ -1,4 +1,5 @@
 export 'bilingual_flashcard.dart';
+export 'daily_challenge_card.dart';
 export 'english_tamil_quiz.dart';
 export 'fill_in_blanks_activity.dart';
 export 'language_badge.dart';

@@ -144,7 +144,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 - **Instant Bilingual Search Bar:** Live filtering across 36 curated English–Tamil words (nouns, verbs, adjectives, greeting, topic, and level vocabulary), pronunciations, meanings, and categories, with clear button and search count tracking.
 - **Recent Searches (`சமீபத்திய தேடல்கள்`):** Unified quick-access list of previously searched Tamil and English words directly below the search bar (when idle), with direction badges, matched translation previews, per-item remove, and `Clear All`.
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
-- **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
+- **Word of the Day (`இன்றைய சொல்`) & Daily Challenge:** Gradient hero card rotating deterministically by date, followed by the **`DailyChallengeCard`** previewing 3 fresh words with examples, live `X / 3` progress, and streak badge.
 - **Learning Statistics & Dashboard:** Daily goal progress bar (`X / 10 words learned`), 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today**, plus a **`Dashboard`** button opening the full **`ProgressDashboardScreen`**.
 - **Vocabulary Levels (`சொல் நிலைகள்`):** Bilingual **Beginner (`தொடக்க நிலை`)**, **Intermediate (`இடைநிலை`)**, and **Advanced (`மேம்பட்ட நிலை`)** cards with descriptions, learned progress bars, and navigation to `LevelWordsScreen`.
 - **Vocabulary Categories (`சொல் வகைகள்`):** Responsive topic grid featuring **Daily Life**, **Education**, **Travel**, **Business**, **Food**, **Technology**, and **Communication** with word counts, learned progress, and navigation to `CategoryWordsScreen`.
@@ -354,6 +354,16 @@ A dedicated chronological timeline (`lib/screens/learning_history_screen.dart`),
 
 ---
 
+## Daily Vocabulary Challenge
+
+A daily 3-word Tamil–English learning challenge powered by **`DailyChallenge`** (`lib/models/daily_challenge.dart`), previewed via **`DailyChallengeCard`** (`lib/widgets/daily_challenge_card.dart`) on **`HomeScreen`**, and completed inside **`DailyChallengeScreen`** (`lib/screens/daily_challenge_screen.dart`):
+
+- **Fresh Daily Trio:** Deterministically selects 3 distinct words per calendar date so each day brings new bilingual vocabulary with pronunciations, meanings, and example sentences.
+- **Audio & Example Sentences:** Every word card includes English & Tamil **Play/Pause** audio buttons, bilingual definitions, an **`Example · எடுத்துக்காட்டு`** sentence box, and a **`Details`** button opening `WordDetailScreen`.
+- **Completion & Streak Tracking:** Persists daily progress (`translia_daily_challenge_date`, `translia_daily_challenge_done_ids`) and challenge streak (`translia_daily_challenge_streak`, `translia_daily_challenge_last_complete`), auto-resets each new day, marks completed words as learned, and logs completion to **`LearningHistoryScreen`** and **`ProgressDashboardScreen`**.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -398,6 +408,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   ├── core/                   # Shared constants & core configuration
 │   │   ├── models/                 # Data models
 │   │   │   ├── auth_user.dart      # AuthUser, AuthSession & AuthException
+│   │   │   ├── daily_challenge.dart # Daily 3-word challenge selector & state
 │   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
 │   │   │   ├── fill_blank_item.dart# Bilingual fill-in-the-blank sentences
 │   │   │   ├── learning_history_entry.dart # Studied words, lookups & activities log
@@ -414,6 +425,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   ├── routes/                 # App navigation & route definitions
 │   │   ├── screens/                # Feature screens
 │   │   │   ├── category_words_screen.dart # Words browser for a selected topic
+│   │   │   ├── daily_challenge_screen.dart # Daily 3-word vocabulary challenge
 │   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
 │   │   │   ├── english_to_tamil_search_screen.dart # Dedicated English → Tamil search
 │   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
@@ -445,6 +457,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   └── validators.dart     # Name, email, password & confirm validators
 │   │   ├── widgets/                # Reusable design system widgets
 │   │   │   ├── bilingual_flashcard.dart # 3D Y-axis flip Tamil ↔ English flashcard
+│   │   │   ├── daily_challenge_card.dart # Home teaser card for daily challenge
 │   │   │   ├── english_tamil_quiz.dart # 4-option English → Tamil MCQ quiz
 │   │   │   ├── fill_in_blanks_activity.dart # Bilingual sentence blank activity
 │   │   │   ├── language_badge.dart # EN / TA pill badge
@@ -520,7 +533,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (63 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (65 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

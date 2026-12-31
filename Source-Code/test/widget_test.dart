@@ -10,6 +10,7 @@ import 'package:translia/models/learning_history_entry.dart';
 import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/screens/daily_challenge_screen.dart';
 import 'package:translia/screens/learning_history_screen.dart';
 import 'package:translia/screens/progress_dashboard_screen.dart';
 import 'package:translia/screens/quiz_result_screen.dart';
@@ -1625,6 +1626,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No learning history yet'), findsOneWidget);
 
+    controller.dispose();
+  });
+
+  testWidgets(
+      'DailyChallengeScreen shows 3 daily words with examples and tracks completion',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.initialize();
+    final fakeEngine = _WidgetFakePronunciationEngine();
+    final pronunciation = PronunciationController(engine: fakeEngine);
+    final words = controller.dailyChallenge.words;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DailyChallengeScreen(
+          controller: controller,
+          pronunciationController: pronunciation,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily Challenge · தினசரி சவால்'), findsOneWidget);
+    expect(find.text('0 of 3 words completed (0%)'), findsOneWidget);
+    for (final word in words) {
+      expect(find.text(word.english), findsOneWidget);
+      expect(find.text('“${word.exampleEn}”'), findsOneWidget);
+    }
+
+    // Complete all 3 daily words
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Mark Complete').first);
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      find.text('Challenge Complete! · இன்றைய சவால் முடிந்தது!'),
+      findsOneWidget,
+    );
+    expect(find.text('3 of 3 words completed (100%)'), findsOneWidget);
+    expect(find.text('Streak: 1d'), findsOneWidget);
+    expect(find.text('Completed'), findsNWidgets(3));
+
+    pronunciation.dispose();
     controller.dispose();
   });
 

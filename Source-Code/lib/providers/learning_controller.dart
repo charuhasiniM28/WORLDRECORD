@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/daily_challenge.dart';
 import '../models/dictionary_entry.dart';
 import '../models/learning_history_entry.dart';
 import '../models/learning_stats.dart';
@@ -29,6 +30,11 @@ class LearningController extends ChangeNotifier {
   static const String _quizTotalKey = 'translia_quiz_questions_total';
   static const String _dailyActivityKey = 'translia_daily_activity_map';
   static const String _learningHistoryKey = 'translia_learning_history_log';
+  static const String _challengeDateKey = 'translia_daily_challenge_date';
+  static const String _challengeDoneKey = 'translia_daily_challenge_done_ids';
+  static const String _challengeStreakKey = 'translia_daily_challenge_streak';
+  static const String _challengeLastCompleteKey =
+      'translia_daily_challenge_last_complete';
   static final RegExp _tamilUnicode = RegExp(r'[\u0B80-\u0BFF]');
 
   final List<DictionaryEntry> _entries;
@@ -49,6 +55,10 @@ class LearningController extends ChangeNotifier {
   int _quizQuestionsTotal = 0;
   final Map<String, int> _dailyActivity = <String, int>{};
   final List<LearningHistoryEntry> _learningHistory = <LearningHistoryEntry>[];
+  final Set<String> _dailyChallengeDoneIds = <String>{};
+  String _dailyChallengeDate = DailyChallenge.dateKeyFor(DateTime.now());
+  String? _dailyChallengeLastCompleteDate;
+  int _challengeStreak = 0;
   int _historySeq = 0;
   bool _isInitialized = false;
 
@@ -60,9 +70,22 @@ class LearningController extends ChangeNotifier {
   int get completedQuizzes => _completedQuizzes;
   int get quizCorrectTotal => _quizCorrectTotal;
   int get quizQuestionsTotal => _quizQuestionsTotal;
+  int get challengeStreak => _challengeStreak;
   Map<String, int> get dailyActivity => Map.unmodifiable(_dailyActivity);
   List<LearningHistoryEntry> get learningHistory =>
       List.unmodifiable(_learningHistory);
+
+  DailyChallenge get dailyChallenge {
+    final todayKey = DailyChallenge.dateKeyFor(DateTime.now());
+    final words = DailyChallenge.selectWordsForDate(entries: _entries);
+    return DailyChallenge(
+      dateKey: todayKey,
+      words: words,
+      completedWordIds: _dailyChallengeDate == todayKey
+          ? Set<String>.unmodifiable(_dailyChallengeDoneIds)
+          : const <String>{},
+    );
+  }
   List<DictionaryEntry> get entries => List.unmodifiable(_entries);
   List<String> get recentEnglishSearches =>
       List.unmodifiable(_recentEnglishSearches);
@@ -232,6 +255,20 @@ class LearningController extends ChangeNotifier {
           _recentSearches.removeRange(10, _recentSearches.length);
         }
       }
+
+      final todayKey = DailyChallenge.dateKeyFor(DateTime.now());
+      final savedChallengeDate = prefs.getString(_challengeDateKey);
+      _dailyChallengeDate = todayKey;
+      _dailyChallengeDoneIds.clear();
+      if (savedChallengeDate == todayKey) {
+        final savedDone = prefs.getStringList(_challengeDoneKey);
+        if (savedDone != null) {
+          _dailyChallengeDoneIds.addAll(savedDone);
+        }
+      }
+      _challengeStreak = prefs.getInt(_challengeStreakKey) ?? 0;
+      _dailyChallengeLastCompleteDate =
+          prefs.getString(_challengeLastCompleteKey);
     } catch (_) {
       // Keep sensible offline defaults if storage is unavailable.
     } finally {
@@ -536,6 +573,59 @@ class LearningController extends ChangeNotifier {
         timestamp: DateTime.now(),
       ),
     );
+  }
+
+  /// Toggles completion for a word in today's [DailyChallenge], updating
+  /// streak, daily activity, learned status, and learning history.
+  Future<void> toggleDailyChallengeWord(String id) async {
+    final todayKey = DailyChallenge.dateKeyFor(DateTime.now());
+    if (_dailyChallengeDate != todayKey) {
+      _dailyChallengeDate = todayKey;
+      _dailyChallengeDoneIds.clear();
+    }
+
+    final words = DailyChallenge.selectWordsForDate(entries: _entries);
+    final added = _dailyChallengeDoneIds.add(id);
+    if (!added) {
+      _dailyChallengeDoneIds.remove(id);
+    } else {
+      await _recordDailyActivity();
+      _learnedIds.add(id);
+      await _persistStringList(_learnedKey, _learnedIds.toList());
+    }
+
+    await _persistString(_challengeDateKey, _dailyChallengeDate);
+    await _persistStringList(
+      _challengeDoneKey,
+      _dailyChallengeDoneIds.toList(),
+    );
+
+    final allDone = words.isNotEmpty &&
+        words.every((w) => _dailyChallengeDoneIds.contains(w.id));
+    if (added && allDone && _dailyChallengeLastCompleteDate != todayKey) {
+      final yesterdayKey = DailyChallenge.dateKeyFor(
+        DateTime.now().subtract(const Duration(days: 1)),
+      );
+      _challengeStreak = _dailyChallengeLastCompleteDate == yesterdayKey
+          ? _challengeStreak + 1
+          : 1;
+      _dailyChallengeLastCompleteDate = todayKey;
+      await _persistInt(_challengeStreakKey, _challengeStreak);
+      await _persistString(_challengeLastCompleteKey, todayKey);
+      await recordHistoryEntry(
+        LearningHistoryEntry(
+          id: _nextHistoryId(),
+          type: LearningActivityType.wordStudied,
+          title: 'Daily Challenge Complete',
+          subtitle: 'Completed ${words.length} daily Tamil–English words',
+          detail: 'Streak: ${_challengeStreak}d',
+          timestamp: DateTime.now(),
+        ),
+      );
+      return;
+    }
+
+    notifyListeners();
   }
 
   Future<void> toggleLearned(String id) async {

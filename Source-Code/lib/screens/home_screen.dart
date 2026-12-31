@@ -8,6 +8,7 @@ import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 import 'category_words_screen.dart';
+import 'daily_challenge_screen.dart';
 import 'english_to_tamil_search_screen.dart';
 import 'level_words_screen.dart';
 import 'progress_dashboard_screen.dart';
@@ -259,6 +260,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       onToggleLearned: () =>
                           _controller.toggleLearned(dailyWord.id),
                       onTap: () => _openWordDetail(dailyWord),
+                    ),
+                    AppSpacing.gapMd,
+                    DailyChallengeCard(
+                      challenge: _controller.dailyChallenge,
+                      streak: _controller.challengeStreak,
+                      onOpenChallenge: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DailyChallengeScreen(
+                              controller: _controller,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     AppSpacing.gapXl,
                     SectionHeader(

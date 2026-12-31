@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:translia/models/daily_challenge.dart';
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
 import 'package:translia/models/learning_history_entry.dart';
@@ -516,6 +517,53 @@ void main() {
 
       await reloaded.clearLearningHistory();
       expect(reloaded.learningHistory, isEmpty);
+    });
+
+    test(
+        'daily challenge rotates deterministically and tracks completion & streak',
+        () async {
+      final day1 = DailyChallenge.selectWordsForDate(
+        date: DateTime(2026, 12, 31),
+      );
+      final day1Again = DailyChallenge.selectWordsForDate(
+        date: DateTime(2026, 12, 31),
+      );
+      final day2 = DailyChallenge.selectWordsForDate(
+        date: DateTime(2027, 1, 1),
+      );
+      expect(day1, hasLength(3));
+      expect(day1.map((w) => w.id).toSet(), hasLength(3));
+      expect(day1.map((w) => w.id), day1Again.map((w) => w.id));
+      expect(day2.map((w) => w.id), isNot(equals(day1.map((w) => w.id))));
+
+      final controller = LearningController();
+      await controller.initialize();
+      final todayWords = controller.dailyChallenge.words;
+      expect(controller.dailyChallenge.isComplete, isFalse);
+      expect(controller.challengeStreak, 0);
+
+      for (final word in todayWords) {
+        await controller.toggleDailyChallengeWord(word.id);
+      }
+
+      expect(controller.dailyChallenge.isComplete, isTrue);
+      expect(controller.dailyChallenge.completedCount, 3);
+      expect(controller.challengeStreak, 1);
+      expect(
+        controller.learningHistory.first.title,
+        'Daily Challenge Complete',
+      );
+
+      // Persists across fresh instance
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.dailyChallenge.isComplete, isTrue);
+      expect(reloaded.challengeStreak, 1);
+
+      // Toggling a word off marks incomplete without dropping streak
+      await reloaded.toggleDailyChallengeWord(todayWords.first.id);
+      expect(reloaded.dailyChallenge.completedCount, 2);
+      expect(reloaded.dailyChallenge.isComplete, isFalse);
     });
   });
 }
