@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/app.dart';
+import 'package:translia/models/auth_user.dart';
 import 'package:translia/models/dictionary_entry.dart';
 import 'package:translia/models/fill_blank_item.dart';
 import 'package:translia/models/learning_history_entry.dart';
@@ -13,6 +14,7 @@ import 'package:translia/providers/learning_controller.dart';
 import 'package:translia/screens/achievements_screen.dart';
 import 'package:translia/screens/daily_challenge_screen.dart';
 import 'package:translia/screens/learning_history_screen.dart';
+import 'package:translia/screens/profile_screen.dart';
 import 'package:translia/screens/progress_dashboard_screen.dart';
 import 'package:translia/screens/quiz_result_screen.dart';
 import 'package:translia/screens/word_detail_screen.dart';
@@ -1721,6 +1723,73 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Streak Master'), findsOneWidget);
     expect(find.text('First Step'), findsNothing);
+
+    controller.dispose();
+  });
+
+  testWidgets(
+      'ProfileScreen displays personal info, learning statistics, and unlocked achievements',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.initialize();
+    await controller.recordQuizScore(
+      englishToTamil: false,
+      score: 4,
+      totalQuestions: 5,
+    );
+
+    final session = AuthSession(
+      user: AuthUser(
+        id: 'u1',
+        name: 'Hasini',
+        email: 'hasini@translia.app',
+        createdAt: DateTime(2026, 12, 31),
+      ),
+      token: 'tok',
+      signedInAt: DateTime(2026, 12, 31),
+      expiresAt: DateTime(2027, 1, 7),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileScreen(
+          learningController: controller,
+          session: session,
+          onLogout: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Personal info
+    expect(find.text('Personal Information'), findsOneWidget);
+    expect(find.text('Hasini'), findsWidgets);
+    expect(find.text('hasini@translia.app'), findsWidgets);
+    expect(find.text('Dec 31, 2026'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+
+    // Learning statistics
+    expect(find.text('Learning Statistics'), findsOneWidget);
+    expect(find.text('Learned'), findsOneWidget);
+    expect(find.text('Quizzes'), findsOneWidget);
+    expect(find.text('Accuracy'), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
+    expect(find.text('Daily Learning Goal'), findsOneWidget);
+
+    // Achievements preview & link
+    expect(find.text('Achievements'), findsOneWidget);
+    expect(find.text('First Step'), findsOneWidget);
+    expect(find.text('Quiz Starter'), findsOneWidget);
+    expect(find.text('Sharp Mind'), findsOneWidget);
+
+    await tester.tap(find.text('View All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Streaks & Badges · சாதனைகள்'), findsOneWidget);
 
     controller.dispose();
   });

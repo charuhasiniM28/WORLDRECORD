@@ -162,7 +162,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
 | **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`**, bilingual **Quick Quiz**, **`FillInBlanksActivity`**, **`WordMatchingActivity`**, and **`SentenceTranslationActivity`** (translate simple Tamil sentences to English with keyword feedback) |
 | **Saved** | `SavedScreen` | Revisit banner with **`Review`** flashcard/quiz launch, live `NavigationBar` count badge, Tamil/English search, review-status & level filters, **Sort (`Default` / `A–Z` / `Category`)**, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
-| **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
+| **Profile** | `ProfileScreen` | Gradient identity & XP rank card, **Personal Information** (name, email, member since, preferred direction), **Learning Statistics** (6 metrics + daily goal bar), **Achievements** unlocked badge chips, quick links to Dashboard/Badges/History, preferences, and `Logout` / `Sign In` |
 
 ---
 
@@ -386,6 +386,17 @@ A gamified consistency and rewards system (`lib/models/achievement.dart` & `lib/
 
 ---
 
+## User Profile Screen
+
+An upgraded **`ProfileScreen`** (`lib/screens/profile_screen.dart`) bringing personal details, learning statistics, and achievements together in one view:
+
+- **Hero Identity & Rank Card:** Avatar initials with halo ring, name, account status badge (`Active` / `Guest` / `Offline`), email, bilingual learner rank, XP badge, progress bar to the next rank, and unlocked badge ratio.
+- **Personal Information (`தனிப்பட்ட தகவல்`):** Full name, email/guest status, formatted **`Member Since`** date, and preferred lookup direction.
+- **Learning Statistics (`கற்றல் புள்ளிவிவரங்கள்`):** 6 live metrics (**Learned**, **Saved**, **Streak**, **Quizzes**, **Accuracy**, **Today**) with quick taps into Saved and Streaks, daily goal progress bar, and a **`Dashboard`** shortcut.
+- **Achievements Preview (`சாதனைகள்`):** Tier-colored chips for every unlocked badge plus **`View All`** opening `AchievementsScreen`, alongside **Preferences**, **Learning History**, **Dark Mode**, and **`Logout` / `Sign In`**.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -557,7 +568,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (67 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (68 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 
