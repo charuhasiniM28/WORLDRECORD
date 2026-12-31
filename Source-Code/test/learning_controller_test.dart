@@ -41,6 +41,7 @@ void main() {
 
     test('sample entries include bilingual pronunciation, POS, and synonyms',
         () {
+      expect(DictionaryEntry.samples.length, greaterThanOrEqualTo(20));
       for (final entry in DictionaryEntry.samples) {
         expect(entry.pronunciation, isNotEmpty, reason: entry.id);
         expect(entry.pronunciationEn, isNotEmpty, reason: entry.id);
@@ -48,7 +49,34 @@ void main() {
         expect(entry.partOfSpeechTa, isNotEmpty, reason: entry.id);
         expect(entry.synonymsEn, isNotEmpty, reason: entry.id);
         expect(entry.synonymsTa, isNotEmpty, reason: entry.id);
+        expect(entry.examples.length, greaterThanOrEqualTo(2), reason: entry.id);
+        for (final example in entry.examples) {
+          expect(example.context, isNotEmpty, reason: entry.id);
+          expect(example.english, isNotEmpty, reason: entry.id);
+          expect(example.tamil, isNotEmpty, reason: entry.id);
+        }
       }
+    });
+
+    test('allExamples falls back to primary exampleEn/exampleTa when empty',
+        () {
+      const entry = DictionaryEntry(
+        id: 'sample',
+        english: 'Water',
+        tamil: 'நீர்',
+        pronunciation: '/neer/',
+        partOfSpeech: 'noun',
+        meaningEn: 'Clear liquid essential for life.',
+        meaningTa: 'உயிர்வாழ அவசியமான தெளிவான திரவம்.',
+        exampleEn: 'Drink clean water every day.',
+        exampleTa: 'தினமும் சுத்தமான நீர் குடிக்கவும்.',
+        category: 'Everyday',
+      );
+
+      expect(entry.allExamples, hasLength(1));
+      expect(entry.allExamples.first.context, 'Everyday');
+      expect(entry.allExamples.first.english, 'Drink clean water every day.');
+      expect(entry.allExamples.first.tamil, 'தினமும் சுத்தமான நீர் குடிக்கவும்.');
     });
   });
 

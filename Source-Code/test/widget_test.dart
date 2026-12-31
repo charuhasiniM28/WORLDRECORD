@@ -372,6 +372,7 @@ void main() {
     await tester.tap(find.text('Reveal Meaning'));
     await tester.pumpAndSettle();
     expect(find.text('Hide Meaning'), findsOneWidget);
+    expect(find.text('Example · எடுத்துக்காட்டு'), findsOneWidget);
     await tester.tap(find.text('Quick Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Choose the matching translation'), findsOneWidget);
@@ -554,6 +555,20 @@ void main() {
 
     // Examples & actions
     expect(find.text('Examples · எடுத்துக்காட்டுகள்'), findsOneWidget);
+    expect(find.text('Example 1'), findsOneWidget);
+    expect(find.text('Example 2'), findsOneWidget);
+    expect(
+      find.text('“The morning lake offered complete serenity.”'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('“காலை ஏரி முழுமையான மன அமைதியைத் தந்தது.”'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('“Deep breathing brings serenity during busy hours.”'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Mark Learned'));
     await tester.pumpAndSettle();
     expect(find.text('Learned'), findsWidgets);

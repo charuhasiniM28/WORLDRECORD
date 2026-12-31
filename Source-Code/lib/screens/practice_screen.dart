@@ -207,6 +207,55 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                                 ),
                                           textAlign: TextAlign.center,
                                         ),
+                                        AppSpacing.gapMd,
+                                        Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.all(
+                                            AppSpacing.sm,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.14),
+                                            borderRadius: AppSpacing.borderSm,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Text(
+                                                'Example · எடுத்துக்காட்டு',
+                                                style: AppTypography.tamil(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.35,
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.8),
+                                                ),
+                                              ),
+                                              AppSpacing.gapXxs,
+                                              Text(
+                                                '“${entry.exampleEn}”',
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.96),
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '“${entry.exampleTa}”',
+                                                style: AppTypography.tamil(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w400,
+                                                  height: 1.45,
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.9),
+                                                ),
+                                                textAlign: TextAlign.center,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ] else
                                         Text(
                                           'Tap card to reveal meaning · பொருள் காண்க',

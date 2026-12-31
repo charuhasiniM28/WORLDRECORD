@@ -357,39 +357,105 @@ class WordDetailScreen extends StatelessWidget {
                     // Examples in both languages
                     const SectionHeader(
                       title: 'Examples · எடுத்துக்காட்டுகள்',
-                      subtitle: 'See the word used in context',
+                      subtitle:
+                          'Clear English & Tamil sentences with translations',
                     ),
                     AppSpacing.gapSm,
-                    Container(
-                      width: double.infinity,
-                      padding: AppSpacing.compactCardPadding,
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainerHigh,
-                        borderRadius: AppSpacing.borderMd,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '“${entry.exampleEn}”',
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                    ...entry.allExamples.asMap().entries.map((item) {
+                      final index = item.key;
+                      final example = item.value;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Container(
+                          width: double.infinity,
+                          padding: AppSpacing.compactCardPadding,
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHigh,
+                            borderRadius: AppSpacing.borderMd,
                           ),
-                          AppSpacing.gapXs,
-                          Text(
-                            '“${entry.exampleTa}”',
-                            style: AppTypography.tamil(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              height: 1.5,
-                              color: colors.onSurfaceVariant,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  LanguageBadge(
+                                    label: 'Example ${index + 1}',
+                                  ),
+                                  LanguageBadge(
+                                    label: example.context,
+                                    backgroundColor: colors.surface,
+                                    foregroundColor: colors.onSurfaceVariant,
+                                  ),
+                                ],
+                              ),
+                              AppSpacing.gapSm,
+                              Text(
+                                'EN',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '“${example.english}”',
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              AppSpacing.gapXs,
+                              Text(
+                                'தமிழ்',
+                                style: AppTypography.tamil(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.3,
+                                  color: colors.secondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '“${example.tamil}”',
+                                style: AppTypography.tamil(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.5,
+                                  color: colors.onSurface,
+                                ),
+                              ),
+                              if (example.note.isNotEmpty) ...[
+                                AppSpacing.gapXs,
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.lightbulb_outline_rounded,
+                                      size: 16,
+                                      color: custom.info,
+                                    ),
+                                    AppSpacing.hGapXxs,
+                                    Expanded(
+                                      child: Text(
+                                        example.note,
+                                        style: AppTypography.tamil(
+                                          fontSize: 12,
+                                          height: 1.45,
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                    AppSpacing.gapXl,
+                        ),
+                      );
+                    }),
+                    AppSpacing.gapMd,
                     // Primary actions
                     Row(
                       children: [
