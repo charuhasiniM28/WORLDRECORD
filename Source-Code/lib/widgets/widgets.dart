@@ -4,6 +4,7 @@ export 'onboarding_illustration.dart';
 export 'pronunciation_control.dart';
 export 'recent_searches_section.dart';
 export 'section_header.dart';
+export 'tamil_english_quiz.dart';
 export 'translia_button.dart';
 export 'translia_card.dart';
 export 'translia_logo.dart';

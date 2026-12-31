@@ -37,11 +37,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
   // Default to Tamil word on front and English meaning on back.
   bool _tamilOnFront = true;
 
-  int _quizIndex = 0;
-  String? _selectedOptionId;
-  int _quizScore = 0;
-  int _quizAnswered = 0;
-
   @override
   void initState() {
     super.initState();
@@ -56,17 +51,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _pronunciation.dispose();
     }
     super.dispose();
-  }
-
-  List<DictionaryEntry> _quizOptions(
-    List<DictionaryEntry> allEntries,
-    DictionaryEntry target,
-  ) {
-    final distractors =
-        allEntries.where((e) => e.id != target.id).take(3).toList();
-    final options = <DictionaryEntry>[target, ...distractors];
-    options.sort((a, b) => a.id.compareTo(b.id));
-    return options;
   }
 
   void _prevCard(int total) {
@@ -85,29 +69,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
     });
   }
 
-  void _nextQuiz(int total) {
-    setState(() {
-      _quizIndex = (_quizIndex + 1) % total;
-      _selectedOptionId = null;
-    });
-  }
-
-  void _selectAnswer(DictionaryEntry chosen, DictionaryEntry target) {
-    if (_selectedOptionId != null) return;
-    setState(() {
-      _selectedOptionId = chosen.id;
-      _quizAnswered += 1;
-      if (chosen.id == target.id) {
-        _quizScore += 1;
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final custom = context.transliaColors;
 
     return ListenableBuilder(
       listenable: widget.controller,
@@ -117,8 +82,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
             widget.customEntries != null && widget.customEntries!.isNotEmpty
                 ? widget.customEntries!
                 : allEntries;
-        final direction = widget.controller.direction;
-        final isTamilPrimary = direction == LanguageDirection.tamilToEnglish;
 
         return Scaffold(
           appBar: AppBar(title: Text(widget.title ?? 'Practice · பயிற்சி')),
@@ -259,140 +222,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         },
                       ),
                     ] else ...[
-                      Builder(
-                        builder: (context) {
-                          final target = entries[_quizIndex % entries.length];
-                          final options = _quizOptions(allEntries, target);
-                          final answered = _selectedOptionId != null;
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  LanguageBadge(
-                                    label: 'Score: $_quizScore / $_quizAnswered',
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    'Question ${(_quizIndex % entries.length) + 1}',
-                                    style: theme.textTheme.labelMedium,
-                                  ),
-                                ],
-                              ),
-                              AppSpacing.gapMd,
-                              TransliaCard(
-                                variant: TransliaCardVariant.filled,
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      'Choose the matching translation',
-                                      style: theme.textTheme.labelMedium,
-                                    ),
-                                    AppSpacing.gapSm,
-                                    Text(
-                                      isTamilPrimary
-                                          ? target.tamil
-                                          : target.english,
-                                      style: isTamilPrimary
-                                          ? AppTypography.tamil(
-                                              fontSize: 28,
-                                              fontWeight: FontWeight.w700,
-                                              height: 1.35,
-                                              color: colors.onSurface,
-                                            )
-                                          : theme.textTheme.displaySmall,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              AppSpacing.gapMd,
-                              ...options.map((option) {
-                                final isSelected =
-                                    _selectedOptionId == option.id;
-                                final isCorrect = option.id == target.id;
-
-                                Color? bg;
-                                Color border = custom.cardBorder;
-                                if (answered && isCorrect) {
-                                  bg = custom.successContainer;
-                                  border = custom.success;
-                                } else if (answered &&
-                                    isSelected &&
-                                    !isCorrect) {
-                                  bg = colors.errorContainer;
-                                  border = colors.error;
-                                }
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: AppSpacing.xs,
-                                  ),
-                                  child: InkWell(
-                                    onTap: () => _selectAnswer(option, target),
-                                    borderRadius: AppSpacing.borderMd,
-                                    child: Container(
-                                      padding: AppSpacing.compactCardPadding,
-                                      decoration: BoxDecoration(
-                                        color: bg ?? colors.surface,
-                                        borderRadius: AppSpacing.borderMd,
-                                        border: Border.all(
-                                          color: border,
-                                          width: answered &&
-                                                  (isCorrect || isSelected)
-                                              ? AppSpacing.borderFocus
-                                              : AppSpacing.borderThin,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              isTamilPrimary
-                                                  ? option.english
-                                                  : option.tamil,
-                                              style: isTamilPrimary
-                                                  ? theme.textTheme.titleSmall
-                                                  : AppTypography.tamil(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      height: 1.35,
-                                                      color: colors.onSurface,
-                                                    ),
-                                            ),
-                                          ),
-                                          if (answered && isCorrect)
-                                            Icon(
-                                              Icons.check_circle_rounded,
-                                              color: custom.success,
-                                            )
-                                          else if (answered &&
-                                              isSelected &&
-                                              !isCorrect)
-                                            Icon(
-                                              Icons.cancel_rounded,
-                                              color: colors.error,
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                              if (answered) ...[
-                                AppSpacing.gapSm,
-                                TransliaButton(
-                                  label: 'Next Question',
-                                  icon: Icons.arrow_forward_rounded,
-                                  size: TransliaButtonSize.large,
-                                  fullWidth: true,
-                                  onPressed: () => _nextQuiz(entries.length),
-                                ),
-                              ],
-                            ],
-                          );
-                        },
+                      TamilEnglishQuiz(
+                        entries: entries,
+                        allEntries: allEntries,
+                        pronunciationController: _pronunciation,
                       ),
                     ],
                   ],

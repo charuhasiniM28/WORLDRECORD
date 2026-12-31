@@ -160,7 +160,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
 | **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
-| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`** (Tamil word front ↔ English meaning back with **`தமிழ் → EN` / `EN → தமிழ்`** side swap, audio pronunciation, **`Previous`** / **`Next Card`**, **`Mark Learned`**) and 4-option `Quick Quiz` with score tracking |
+| **Practice** | `PracticeScreen` | **3D flip `BilingualFlashcard`** (Tamil word front ↔ English meaning back) and **`TamilEnglishQuiz`** (4-option `A–D` Tamil → English multiple-choice quiz with instant feedback, streak tracking, results summary & restart) |
 | **Saved** | `SavedScreen` | Revisit banner with **`Review`** flashcard/quiz launch, live `NavigationBar` count badge, Tamil/English search, review-status & level filters, **Sort (`Default` / `A–Z` / `Category`)**, audio pronunciation, swipe/tap remove with **Undo**, **Clear All** dialog, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
@@ -267,6 +267,17 @@ A reusable **`BilingualFlashcard`** widget (`lib/widgets/bilingual_flashcard.dar
 
 ---
 
+## Tamil → English Multiple-Choice Quiz
+
+A dedicated **`TamilEnglishQuiz`** widget (`lib/widgets/tamil_english_quiz.dart`) hosted under the **`Quick Quiz`** tab in **`PracticeScreen`** (and reused for Saved Words review):
+
+- **Tamil Word Prompt + Audio:** Displays the Tamil word (`Noto Sans Tamil`), phonetic transliteration, level badge, and an inline **Play/Pause** Tamil pronunciation button.
+- **Four Varied Options (`A`–`D`):** Rotates 3 distinct distractors from the full dictionary catalog per question and moves the correct English answer across `A`, `B`, `C`, and `D`.
+- **Instant Answer Feedback:** Highlights the correct option in green (`check_circle_rounded`) and any wrong selection in red (`cancel_rounded`), immediately showing an animated banner (`Correct! · சரியான பதில்!` or `Not quite · தவறான பதில்` + `Correct answer: ...`) along with the English definition.
+- **Score, Streak & Results Summary:** Tracks live score, answer streak (`Streak: N` when ≥ 2), question progress bar, and finishes with a **`Quiz Complete · வினாடி வினா முடிந்தது`** summary card (Score, Accuracy %, Best Streak) and **`Restart Quiz`**.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -356,6 +367,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── pronunciation_control.dart # Play/Pause/Stop pronunciation widgets
 │   │   │   ├── recent_searches_section.dart # Unified Tamil/English recent history
 │   │   │   ├── section_header.dart # Section title & subtitle header
+│   │   │   ├── tamil_english_quiz.dart # 4-option Tamil → English MCQ quiz
 │   │   │   ├── translia_button.dart# Reusable button variants & sizes
 │   │   │   ├── translia_card.dart  # Reusable card variants
 │   │   │   ├── translia_logo.dart  # Vector A ↔ அ brand logo emblem
@@ -421,7 +433,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (49 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (50 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 
