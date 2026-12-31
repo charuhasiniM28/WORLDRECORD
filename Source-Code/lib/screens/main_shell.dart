@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/auth_user.dart';
 import '../providers/learning_controller.dart';
+import '../providers/settings_controller.dart';
 import 'dictionary_screen.dart';
 import 'home_screen.dart';
 import 'practice_screen.dart';
@@ -14,6 +15,7 @@ class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
     required this.learningController,
+    this.settingsController,
     this.session,
     this.isDarkMode = false,
     this.initialIndex = 0,
@@ -24,6 +26,7 @@ class MainShell extends StatefulWidget {
   });
 
   final LearningController learningController;
+  final AppSettingsController? settingsController;
   final AuthSession? session;
   final bool isDarkMode;
   final int initialIndex;
@@ -69,6 +72,7 @@ class _MainShellState extends State<MainShell> {
       ),
       ProfileScreen(
         learningController: widget.learningController,
+        settingsController: widget.settingsController,
         session: widget.session,
         isDarkMode: widget.isDarkMode,
         onToggleTheme: widget.onToggleTheme,

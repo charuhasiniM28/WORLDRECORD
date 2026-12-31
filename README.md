@@ -393,7 +393,26 @@ An upgraded **`ProfileScreen`** (`lib/screens/profile_screen.dart`) bringing per
 - **Hero Identity & Rank Card:** Avatar initials with halo ring, name, account status badge (`Active` / `Guest` / `Offline`), email, bilingual learner rank, XP badge, progress bar to the next rank, and unlocked badge ratio.
 - **Personal Information (`தனிப்பட்ட தகவல்`):** Full name, email/guest status, formatted **`Member Since`** date, and preferred lookup direction.
 - **Learning Statistics (`கற்றல் புள்ளிவிவரங்கள்`):** 6 live metrics (**Learned**, **Saved**, **Streak**, **Quizzes**, **Accuracy**, **Today**) with quick taps into Saved and Streaks, daily goal progress bar, and a **`Dashboard`** shortcut.
-- **Achievements Preview (`சாதனைகள்`):** Tier-colored chips for every unlocked badge plus **`View All`** opening `AchievementsScreen`, alongside **Preferences**, **Learning History**, **Dark Mode**, and **`Logout` / `Sign In`**.
+- **Achievements Preview (`சாதனைகள்`):** Tier-colored chips for every unlocked badge plus **`View All`** opening `AchievementsScreen`, alongside **Settings**, **Preferences**, **Learning History**, **Dark Mode**, and **`Logout` / `Sign In`**.
+
+---
+
+## Settings & Local Data Persistence
+
+A full **`SettingsScreen`** (`lib/screens/settings_screen.dart`), powered by **`AppSettingsController`** (`lib/providers/settings_controller.dart`) and **`PreferencesService`** (`lib/services/preferences_service.dart`), accessible from **`ProfileScreen`** (AppBar gear icon or **`Settings`** row):
+
+- **Appearance (`தோற்றம்`):** Choose **`Light`**, **`Dark`**, or **`System`** theme mode (persisted and applied immediately across the entire app).
+- **Language Preferences (`மொழி விருப்பங்கள்`):** Choose **App Display Language** (`Bilingual`, `English`, `தமிழ்`) and **Default Lookup Direction** (`EN → TA`, `TA → EN`).
+- **Notifications (`அறிவிப்புகள்`):** Toggle **Daily Vocabulary Reminders**, pick custom **Reminder Time** (`showTimePicker`), and configure **Quiz & Challenge Alerts** and **Streak Protection Alerts**.
+- **Sound & Audio Controls (`ஒலி அமைப்புகள்`):** Toggle **Sound Effects**, **Auto-Pronounce Words**, and adjust **Speech Speed** (`0.25x`–`0.85x` slider).
+- **Local Data Persistence (`உள்ளூர் தரவு`):** Live summary showing saved **Bookmarks**, **Learning History**, and **Learning Progress**, plus a **`Reset Learning Data`** button with confirmation dialog (preserves app settings).
+
+| Data Domain | `shared_preferences` Keys |
+|---|---|
+| **Bookmarks** | `translia_bookmarked_words` |
+| **Search & Learning History** | `translia_recent_english_searches`, `translia_recent_tamil_searches`, `translia_recent_searches_history`, `translia_learning_history_log` |
+| **Progress & Streaks** | `translia_learned_words`, `translia_searches_today`, `translia_streak_days`, `translia_last_active_date`, `translia_daily_activity_map`, `translia_quizzes_completed`, `translia_quiz_correct_total`, `translia_quiz_questions_total`, `translia_best_quiz_ta_en`, `translia_best_quiz_en_ta`, `translia_daily_challenge_*` |
+| **App Settings** | `translia_theme_mode`, `translia_app_language`, `translia_daily_reminders`, `translia_reminder_time`, `translia_quiz_alerts`, `translia_streak_alerts`, `translia_sound_effects`, `translia_auto_pronounce`, `translia_speech_rate` |
 
 ---
 
@@ -455,7 +474,8 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   └── vocabulary_level.dart # Beginner, Intermediate & Advanced levels
 │   │   ├── providers/              # State management / providers
 │   │   │   ├── auth_controller.dart# Session ChangeNotifier controller
-│   │   │   └── learning_controller.dart # Dashboard search, daily word & stats state
+│   │   │   ├── learning_controller.dart # Dashboard search, daily word & stats state
+│   │   │   └── settings_controller.dart # Theme, language, notification & audio state
 │   │   ├── routes/                 # App navigation & route definitions
 │   │   ├── screens/                # Feature screens
 │   │   │   ├── achievements_screen.dart # Streaks, XP rank, milestones & badges
@@ -475,6 +495,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── quiz_result_screen.dart # Quiz score, breakdown & answer review
 │   │   │   ├── register_screen.dart# Registration with confirm-password validation
 │   │   │   ├── saved_screen.dart   # Bookmarked words list & empty state
+│   │   │   ├── settings_screen.dart# Theme, language, notifications & sound settings
 │   │   │   ├── splash_screen.dart  # Animated branded splash screen
 │   │   │   ├── tamil_to_english_search_screen.dart # Dedicated Tamil → English search
 │   │   │   └── word_detail_screen.dart # Full bilingual word detail view
@@ -516,6 +537,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   ├── auth_service_test.dart  # Unit tests for AuthService & AuthController
 │   │   ├── learning_controller_test.dart # Unit tests for dictionary & stats state
 │   │   ├── pronunciation_controller_test.dart # Unit tests for TTS play/pause/stop
+│   │   ├── settings_controller_test.dart # Unit tests for persisted app settings
 │   │   ├── validators_test.dart    # Unit tests for form validators
 │   │   └── widget_test.dart        # Widget tests (splash, onboarding, auth, dashboard)
 │   ├── web/                        # Web platform config & manifest
@@ -568,7 +590,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (68 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (72 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

@@ -4,11 +4,13 @@ import '../models/achievement.dart';
 import '../models/auth_user.dart';
 import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
+import '../providers/settings_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 import 'achievements_screen.dart';
 import 'learning_history_screen.dart';
 import 'progress_dashboard_screen.dart';
+import 'settings_screen.dart';
 
 /// User profile screen displaying personal information, live learning
 /// statistics, unlocked achievements & XP rank, preferences, and session
@@ -17,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     required this.learningController,
+    this.settingsController,
     this.session,
     this.isDarkMode = false,
     this.onToggleTheme,
@@ -27,6 +30,7 @@ class ProfileScreen extends StatelessWidget {
   });
 
   final LearningController learningController;
+  final AppSettingsController? settingsController;
   final AuthSession? session;
   final bool isDarkMode;
   final VoidCallback? onToggleTheme;
@@ -83,6 +87,19 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  void _openSettings(BuildContext context) {
+    final controller = settingsController;
+    if (controller == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
+          settingsController: controller,
+          learningController: learningController,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -109,7 +126,18 @@ class ProfileScreen extends StatelessWidget {
         final todayActivity = stats.todayActivityCount();
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Profile · சுயவிவரம்')),
+          appBar: AppBar(
+            title: const Text('Profile · சுயவிவரம்'),
+            actions: [
+              if (settingsController != null)
+                IconButton(
+                  tooltip: 'Settings',
+                  onPressed: () => _openSettings(context),
+                  icon: const Icon(Icons.settings_outlined),
+                ),
+              if (settingsController != null) AppSpacing.hGapXs,
+            ],
+          ),
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -561,6 +589,22 @@ class ProfileScreen extends StatelessWidget {
                                 ? null
                                 : (_) => onToggleTheme!(),
                           ),
+                          if (settingsController != null) ...[
+                            const Divider(),
+                            ListTile(
+                              leading: Icon(
+                                Icons.settings_outlined,
+                                color: colors.primary,
+                              ),
+                              title: const Text('Settings'),
+                              subtitle: const Text(
+                                'Theme, language, notifications & sound',
+                              ),
+                              trailing:
+                                  const Icon(Icons.chevron_right_rounded),
+                              onTap: () => _openSettings(context),
+                            ),
+                          ],
                           if (onReplayOnboarding != null) ...[
                             const Divider(),
                             ListTile(

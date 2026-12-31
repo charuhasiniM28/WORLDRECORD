@@ -395,6 +395,60 @@ class LearningController extends ChangeNotifier {
     await _persistStringList(_learningHistoryKey, const <String>[]);
   }
 
+  /// Clears all locally persisted bookmarks, search & learning history, quiz
+  /// totals, daily challenge state, and streak progress.
+  Future<void> resetAllLearningData() async {
+    _bookmarkedIds.clear();
+    _learnedIds.clear();
+    _recentEnglishSearches.clear();
+    _recentTamilSearches.clear();
+    _recentSearches.clear();
+    _learningHistory.clear();
+    _dailyActivity.clear();
+    _dailyChallengeDoneIds.clear();
+    _dailyChallengeLastCompleteDate = null;
+    _searchesToday = 0;
+    _streakDays = 1;
+    _lastActiveDate = null;
+    _bestQuizScoreTaEn = 0;
+    _bestQuizScoreEnTa = 0;
+    _completedQuizzes = 0;
+    _quizCorrectTotal = 0;
+    _quizQuestionsTotal = 0;
+    _challengeStreak = 0;
+    _searchQuery = '';
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      // Persist empty lists so defaults ('bridge', 'light', 'gratitude') do not
+      // reappear on the next launch after an explicit user reset.
+      await prefs.setStringList(_bookmarksKey, const <String>[]);
+      await prefs.setStringList(_learnedKey, const <String>[]);
+      for (final key in const <String>[
+        _searchesKey,
+        _streakKey,
+        _lastActiveDateKey,
+        _recentEnglishKey,
+        _recentTamilKey,
+        _recentHistoryKey,
+        _bestQuizTaEnKey,
+        _bestQuizEnTaKey,
+        _quizzesCompletedKey,
+        _quizCorrectKey,
+        _quizTotalKey,
+        _dailyActivityKey,
+        _learningHistoryKey,
+        _challengeDateKey,
+        _challengeDoneKey,
+        _challengeStreakKey,
+        _challengeLastCompleteKey,
+      ]) {
+        await prefs.remove(key);
+      }
+    } catch (_) {}
+  }
+
   Future<void> recordSearch(String query) async {
     final trimmed = query.trim();
     _searchQuery = trimmed;

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers/auth_controller.dart';
 import 'providers/learning_controller.dart';
+import 'providers/settings_controller.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
@@ -21,6 +22,7 @@ class TransliaApp extends StatefulWidget {
     this.preferencesService = const PreferencesService(),
     this.authController,
     this.learningController,
+    this.settingsController,
   });
 
   final ThemeMode initialThemeMode;
@@ -41,26 +43,35 @@ class TransliaApp extends StatefulWidget {
   /// Optional injected [LearningController] (useful for tests).
   final LearningController? learningController;
 
+  /// Optional injected [AppSettingsController] (useful for tests).
+  final AppSettingsController? settingsController;
+
   @override
   State<TransliaApp> createState() => _TransliaAppState();
 }
 
 class _TransliaAppState extends State<TransliaApp> {
-  late ThemeMode _themeMode;
   late final AuthController _authController;
   late final bool _ownsAuthController;
   late final LearningController _learningController;
   late final bool _ownsLearningController;
+  late final AppSettingsController _settingsController;
+  late final bool _ownsSettingsController;
   bool? _onboardingCompleted;
 
   @override
   void initState() {
     super.initState();
-    _themeMode = widget.initialThemeMode;
     _ownsAuthController = widget.authController == null;
     _authController = widget.authController ?? AuthController();
     _ownsLearningController = widget.learningController == null;
     _learningController = widget.learningController ?? LearningController();
+    _ownsSettingsController = widget.settingsController == null;
+    _settingsController = widget.settingsController ??
+        AppSettingsController(
+          preferencesService: widget.preferencesService,
+          initialThemeMode: widget.initialThemeMode,
+        );
 
     if (widget.showOnboarding != null) {
       _onboardingCompleted = !widget.showOnboarding!;
@@ -72,6 +83,10 @@ class _TransliaAppState extends State<TransliaApp> {
     final futures = <Future<void>>[
       if (!_authController.isInitialized) _authController.initialize(),
       if (!_learningController.isInitialized) _learningController.initialize(),
+      if (!_settingsController.isInitialized)
+        _settingsController.initialize(
+          respectInitialTheme: widget.initialThemeMode != ThemeMode.system,
+        ),
       if (widget.showOnboarding == null) _loadOnboardingState(),
     ];
     if (futures.isNotEmpty) {
@@ -94,18 +109,22 @@ class _TransliaAppState extends State<TransliaApp> {
     if (_ownsLearningController) {
       _learningController.dispose();
     }
+    if (_ownsSettingsController) {
+      _settingsController.dispose();
+    }
     super.dispose();
   }
 
   void _toggleTheme() {
-    setState(() {
-      final platformBrightness =
-          View.of(context).platformDispatcher.platformBrightness;
-      final effectiveDark = _themeMode == ThemeMode.dark ||
-          (_themeMode == ThemeMode.system &&
-              platformBrightness == Brightness.dark);
-      _themeMode = effectiveDark ? ThemeMode.light : ThemeMode.dark;
-    });
+    final platformBrightness =
+        View.of(context).platformDispatcher.platformBrightness;
+    final currentMode = _settingsController.themeMode;
+    final effectiveDark = currentMode == ThemeMode.dark ||
+        (currentMode == ThemeMode.system &&
+            platformBrightness == Brightness.dark);
+    _settingsController.setThemeMode(
+      effectiveDark ? ThemeMode.light : ThemeMode.dark,
+    );
   }
 
   void _replaceAllWithFade(BuildContext context, Widget destination) {
@@ -129,15 +148,20 @@ class _TransliaAppState extends State<TransliaApp> {
 
   Widget _buildHome() {
     return ListenableBuilder(
-      listenable: _authController,
+      listenable: Listenable.merge(<Listenable>[
+        _authController,
+        _settingsController,
+      ]),
       builder: (context, _) {
-        final isDark = _themeMode == ThemeMode.dark ||
-            (_themeMode == ThemeMode.system &&
+        final mode = _settingsController.themeMode;
+        final isDark = mode == ThemeMode.dark ||
+            (mode == ThemeMode.system &&
                 View.of(context).platformDispatcher.platformBrightness ==
                     Brightness.dark);
         return MainShell(
           session: _authController.session,
           learningController: _learningController,
+          settingsController: _settingsController,
           isDarkMode: isDark,
           onToggleTheme: _toggleTheme,
           onReplayOnboarding: () => Navigator.of(context).push(
@@ -276,18 +300,23 @@ class _TransliaAppState extends State<TransliaApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Translia',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: widget.showSplash
-          ? SplashScreen(
-              duration: widget.splashDuration,
-              nextScreenBuilder: (_) => _resolveInitialDestination(),
-            )
-          : _resolveInitialDestination(),
+    return ListenableBuilder(
+      listenable: _settingsController,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Translia',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _settingsController.themeMode,
+          home: widget.showSplash
+              ? SplashScreen(
+                  duration: widget.splashDuration,
+                  nextScreenBuilder: (_) => _resolveInitialDestination(),
+                )
+              : _resolveInitialDestination(),
+        );
+      },
     );
   }
 }

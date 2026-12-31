@@ -616,5 +616,40 @@ void main() {
       expect(snap.rankTitle, 'Master');
       expect(snap.achievements.first.tier, AchievementTier.bronze);
     });
+
+    test('resetAllLearningData clears bookmarks, history, and progress locally',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      await controller.addBookmark('serenity');
+      await controller.recordSearch('Light');
+      await controller.recordQuizScore(
+        englishToTamil: false,
+        score: 4,
+        totalQuestions: 5,
+      );
+      expect(controller.bookmarkedEntries, isNotEmpty);
+      expect(controller.learningHistory, isNotEmpty);
+      expect(controller.stats.completedQuizzes, 1);
+
+      await controller.resetAllLearningData();
+
+      expect(controller.bookmarkedEntries, isEmpty);
+      expect(controller.learningHistory, isEmpty);
+      expect(controller.recentSearches, isEmpty);
+      expect(controller.stats.wordsLearned, 0);
+      expect(controller.stats.completedQuizzes, 0);
+      expect(controller.stats.streakDays, 1);
+      expect(controller.bestQuizScoreTaEn, 0);
+      expect(controller.dailyChallenge.completedCount, 0);
+
+      // Verify cleared state persists in a fresh instance
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.bookmarkedEntries, isEmpty);
+      expect(reloaded.learningHistory, isEmpty);
+      expect(reloaded.stats.completedQuizzes, 0);
+    });
   });
 }

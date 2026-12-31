@@ -11,12 +11,14 @@ import 'package:translia/models/learning_history_entry.dart';
 import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/providers/settings_controller.dart';
 import 'package:translia/screens/achievements_screen.dart';
 import 'package:translia/screens/daily_challenge_screen.dart';
 import 'package:translia/screens/learning_history_screen.dart';
 import 'package:translia/screens/profile_screen.dart';
 import 'package:translia/screens/progress_dashboard_screen.dart';
 import 'package:translia/screens/quiz_result_screen.dart';
+import 'package:translia/screens/settings_screen.dart';
 import 'package:translia/screens/word_detail_screen.dart';
 import 'package:translia/services/auth_service.dart';
 import 'package:translia/services/pronunciation_service.dart';
@@ -1792,6 +1794,88 @@ void main() {
     expect(find.text('Streaks & Badges · சாதனைகள்'), findsOneWidget);
 
     controller.dispose();
+  });
+
+  testWidgets(
+      'SettingsScreen updates theme, language, notifications, sound, and resets local data',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = AppSettingsController();
+    await settings.initialize();
+    final learning = LearningController();
+    await learning.initialize();
+    await learning.recordSearch('Serenity');
+    await learning.recordQuizScore(
+      englishToTamil: false,
+      score: 4,
+      totalQuestions: 5,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(
+          settingsController: settings,
+          learningController: learning,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings · அமைப்புகள்'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Language Preferences'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Sound & Audio Controls'), findsOneWidget);
+    expect(find.text('Local Data & Persistence'), findsOneWidget);
+
+    // Switch theme to Dark & language to தமிழ்
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Dark'));
+    await tester.pumpAndSettle();
+    expect(settings.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'தமிழ்'));
+    await tester.pumpAndSettle();
+    expect(settings.appLanguage.name, 'tamil');
+
+    // Switch lookup direction
+    await tester.tap(find.widgetWithText(ChoiceChip, 'TA → EN'));
+    await tester.pumpAndSettle();
+    expect(learning.direction, LanguageDirection.tamilToEnglish);
+
+    // Toggle notifications & sound switches
+    await tester.tap(find.text('Daily Vocabulary Reminders'));
+    await tester.pumpAndSettle();
+    expect(settings.dailyReminders, isFalse);
+
+    await tester.tap(find.text('Sound Effects'));
+    await tester.pumpAndSettle();
+    expect(settings.soundEffects, isFalse);
+
+    await tester.tap(find.text('Auto-Pronounce Words'));
+    await tester.pumpAndSettle();
+    expect(settings.autoPronounce, isTrue);
+
+    // Verify local persistence summary and reset confirmation
+    expect(find.text('Bookmarks Saved'), findsOneWidget);
+    expect(find.text('Learning History'), findsOneWidget);
+    expect(find.text('Learning Progress'), findsOneWidget);
+
+    await tester.tap(find.text('Reset Learning Data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset learning data?'), findsOneWidget);
+    await tester.tap(find.text('Reset Data'));
+    await tester.pumpAndSettle();
+
+    expect(learning.bookmarkedEntries, isEmpty);
+    expect(learning.learningHistory, isEmpty);
+    expect(learning.stats.completedQuizzes, 0);
+
+    settings.dispose();
+    learning.dispose();
   });
 
   testWidgets('Theme toggle switches between light and dark modes',
