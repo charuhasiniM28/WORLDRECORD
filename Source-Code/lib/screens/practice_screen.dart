@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
+import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 
@@ -10,15 +11,22 @@ enum _PracticeMode { flashcards, quiz }
 /// Interactive bilingual practice screen featuring flip flashcards and a
 /// multiple-choice quick quiz backed by Translia's dictionary entries.
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, required this.controller});
+  const PracticeScreen({
+    super.key,
+    required this.controller,
+    this.pronunciationController,
+  });
 
   final LearningController controller;
+  final PronunciationController? pronunciationController;
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
 }
 
 class _PracticeScreenState extends State<PracticeScreen> {
+  late final PronunciationController _pronunciation;
+  late final bool _ownsPronunciation;
   _PracticeMode _mode = _PracticeMode.flashcards;
   int _cardIndex = 0;
   bool _revealed = false;
@@ -27,6 +35,22 @@ class _PracticeScreenState extends State<PracticeScreen> {
   String? _selectedOptionId;
   int _quizScore = 0;
   int _quizAnswered = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsPronunciation = widget.pronunciationController == null;
+    _pronunciation =
+        widget.pronunciationController ?? PronunciationController();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsPronunciation) {
+      _pronunciation.dispose();
+    }
+    super.dispose();
+  }
 
   List<DictionaryEntry> _quizOptions(
     List<DictionaryEntry> entries,
@@ -40,6 +64,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _nextCard(int total) {
+    _pronunciation.stop();
     setState(() {
       _cardIndex = (_cardIndex + 1) % total;
       _revealed = false;
@@ -164,7 +189,37 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                               .withValues(alpha: 0.8),
                                         ),
                                       ),
-                                      AppSpacing.gapLg,
+                                      AppSpacing.gapSm,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          PronunciationIconButton(
+                                            controller: _pronunciation,
+                                            audioKey: 'card_en_${entry.id}',
+                                            text: entry.english,
+                                            language:
+                                                PronunciationLanguage.english,
+                                            foregroundColor: Colors.white,
+                                            backgroundColor: Colors.white
+                                                .withValues(alpha: 0.2),
+                                            size: 38,
+                                          ),
+                                          AppSpacing.hGapXs,
+                                          PronunciationIconButton(
+                                            controller: _pronunciation,
+                                            audioKey: 'card_ta_${entry.id}',
+                                            text: entry.tamil,
+                                            language:
+                                                PronunciationLanguage.tamil,
+                                            foregroundColor: Colors.white,
+                                            backgroundColor: Colors.white
+                                                .withValues(alpha: 0.2),
+                                            size: 38,
+                                          ),
+                                        ],
+                                      ),
+                                      AppSpacing.gapMd,
                                       if (_revealed) ...[
                                         Divider(
                                           color: Colors.white

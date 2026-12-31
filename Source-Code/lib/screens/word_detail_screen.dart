@@ -3,22 +3,51 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
+import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 
-/// Full detailed word screen displaying translations, meanings, pronunciation,
-/// synonyms, parts of speech, and example sentences in both English and Tamil.
-class WordDetailScreen extends StatelessWidget {
+/// Full detailed word screen displaying translations, meanings, pronunciation
+/// with Play/Pause audio controls, synonyms, parts of speech, and examples in
+/// both English and Tamil.
+class WordDetailScreen extends StatefulWidget {
   const WordDetailScreen({
     super.key,
     required this.controller,
     required this.entry,
+    this.pronunciationController,
   });
 
   final LearningController controller;
   final DictionaryEntry entry;
+  final PronunciationController? pronunciationController;
+
+  @override
+  State<WordDetailScreen> createState() => _WordDetailScreenState();
+}
+
+class _WordDetailScreenState extends State<WordDetailScreen> {
+  late final PronunciationController _pronunciation;
+  late final bool _ownsPronunciation;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsPronunciation = widget.pronunciationController == null;
+    _pronunciation =
+        widget.pronunciationController ?? PronunciationController();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsPronunciation) {
+      _pronunciation.dispose();
+    }
+    super.dispose();
+  }
 
   Future<void> _copyWord(BuildContext context) async {
+    final entry = widget.entry;
     final text = '${entry.english} — ${entry.tamil}\n'
         'EN: ${entry.meaningEn}\n'
         'TA: ${entry.meaningTa}';
@@ -39,12 +68,15 @@ class WordDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final custom = context.transliaColors;
+    final entry = widget.entry;
+    final enAudioKey = 'detail_en_${entry.id}';
+    final taAudioKey = 'detail_ta_${entry.id}';
 
     return ListenableBuilder(
-      listenable: controller,
+      listenable: widget.controller,
       builder: (context, _) {
-        final isBookmarked = controller.isBookmarked(entry.id);
-        final isLearned = controller.isLearned(entry.id);
+        final isBookmarked = widget.controller.isBookmarked(entry.id);
+        final isLearned = widget.controller.isLearned(entry.id);
         final posLabelEn = entry.partOfSpeech.isEmpty
             ? '—'
             : '${entry.partOfSpeech[0].toUpperCase()}${entry.partOfSpeech.substring(1)}';
@@ -72,7 +104,7 @@ class WordDetailScreen extends StatelessWidget {
               ),
               IconButton(
                 tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark word',
-                onPressed: () => controller.toggleBookmark(entry.id),
+                onPressed: () => widget.controller.toggleBookmark(entry.id),
                 icon: Icon(
                   isBookmarked
                       ? Icons.bookmark_rounded
@@ -143,24 +175,95 @@ class WordDetailScreen extends StatelessWidget {
                             ),
                           ),
                           AppSpacing.gapXxs,
-                          Text(
-                            entry.english,
-                            style: theme.textTheme.displayMedium?.copyWith(
-                              color: Colors.white,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  entry.english,
+                                  style: theme.textTheme.displayMedium
+                                      ?.copyWith(color: Colors.white),
+                                ),
+                              ),
+                              PronunciationIconButton(
+                                controller: _pronunciation,
+                                audioKey: enAudioKey,
+                                text: entry.english,
+                                language: PronunciationLanguage.english,
+                                foregroundColor: Colors.white,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.2),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            entry.tamil,
-                            style: AppTypography.tamil(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              height: 1.4,
-                              color: Colors.white.withValues(alpha: 0.96),
-                            ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  entry.tamil,
+                                  style: AppTypography.tamil(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.4,
+                                    color: Colors.white.withValues(alpha: 0.96),
+                                  ),
+                                ),
+                              ),
+                              PronunciationIconButton(
+                                controller: _pronunciation,
+                                audioKey: taAudioKey,
+                                text: entry.tamil,
+                                language: PronunciationLanguage.tamil,
+                                foregroundColor: Colors.white,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.2),
+                              ),
+                            ],
                           ),
                         ],
                       ),
+                    ),
+                    // Inline audio error banner if TTS reports an issue
+                    ListenableBuilder(
+                      listenable: _pronunciation,
+                      builder: (context, _) {
+                        final error = _pronunciation.errorMessage;
+                        if (error == null) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: TransliaCard(
+                            variant: TransliaCardVariant.filled,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.xs,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.volume_off_rounded,
+                                  size: 20,
+                                  color: custom.warning,
+                                ),
+                                AppSpacing.hGapXs,
+                                Expanded(
+                                  child: Text(
+                                    error,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Dismiss audio notice',
+                                  onPressed: _pronunciation.clearError,
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     AppSpacing.gapLg,
                     // Meanings in both languages
@@ -207,33 +310,34 @@ class WordDetailScreen extends StatelessWidget {
                       ),
                     ),
                     AppSpacing.gapLg,
-                    // Pronunciation in both languages
+                    // Pronunciation in both languages with Play/Pause controls
                     const SectionHeader(
                       title: 'Pronunciation · உச்சரிப்பு',
-                      subtitle: 'Phonetic guides for English and Tamil',
+                      subtitle:
+                          'Play, pause, or stop English and Tamil audio',
                     ),
                     AppSpacing.gapSm,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: _BilingualInfoTile(
-                            badgeLabel: 'EN',
-                            isTamil: false,
-                            icon: Icons.record_voice_over_rounded,
-                            value: entry.pronunciationEn.isNotEmpty
-                                ? entry.pronunciationEn
-                                : '—',
+                          child: PronunciationCard(
+                            controller: _pronunciation,
+                            audioKey: enAudioKey,
+                            text: entry.english,
+                            phonetic: entry.pronunciationEn,
+                            language: PronunciationLanguage.english,
                             caption: 'English phonetic',
                           ),
                         ),
                         AppSpacing.hGapSm,
                         Expanded(
-                          child: _BilingualInfoTile(
-                            badgeLabel: 'தமிழ்',
-                            isTamil: true,
-                            icon: Icons.graphic_eq_rounded,
-                            value: entry.pronunciation,
+                          child: PronunciationCard(
+                            controller: _pronunciation,
+                            audioKey: taAudioKey,
+                            text: entry.tamil,
+                            phonetic: entry.pronunciation,
+                            language: PronunciationLanguage.tamil,
                             caption: 'Tamil transliteration',
                           ),
                         ),
@@ -465,7 +569,8 @@ class WordDetailScreen extends StatelessWidget {
                             icon: isLearned
                                 ? Icons.check_circle_rounded
                                 : Icons.school_outlined,
-                            onPressed: () => controller.toggleLearned(entry.id),
+                            onPressed: () =>
+                                widget.controller.toggleLearned(entry.id),
                           ),
                         ),
                         AppSpacing.hGapSm,
@@ -475,7 +580,8 @@ class WordDetailScreen extends StatelessWidget {
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
                           variant: TransliaButtonVariant.outlined,
-                          onPressed: () => controller.toggleBookmark(entry.id),
+                          onPressed: () =>
+                              widget.controller.toggleBookmark(entry.id),
                         ),
                       ],
                     ),

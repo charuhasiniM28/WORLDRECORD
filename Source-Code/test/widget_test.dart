@@ -5,8 +5,47 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/app.dart';
 import 'package:translia/models/dictionary_entry.dart';
+import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/screens/word_detail_screen.dart';
 import 'package:translia/services/auth_service.dart';
+import 'package:translia/services/pronunciation_service.dart';
 import 'package:translia/widgets/widgets.dart';
+
+class _WidgetFakePronunciationEngine implements PronunciationEngine {
+  final List<String> spoken = <String>[];
+  int pauseCount = 0;
+  int stopCount = 0;
+
+  @override
+  Future<void> configure({
+    required VoidCallback onStart,
+    required VoidCallback onComplete,
+    required VoidCallback onPause,
+    required void Function(String message) onError,
+  }) async {}
+
+  @override
+  Future<void> speak({
+    required String text,
+    required String languageCode,
+    double speechRate = 0.45,
+  }) async {
+    spoken.add('$languageCode:$text');
+  }
+
+  @override
+  Future<void> pause() async {
+    pauseCount += 1;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCount += 1;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
 
 void main() {
   setUpAll(() {
@@ -576,6 +615,62 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Saved'), findsOneWidget);
+  });
+
+  testWidgets(
+      'WordDetailScreen supports Play, Pause, Resume, and Stop audio for English and Tamil',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final learning = LearningController();
+    await learning.initialize();
+    final fakeEngine = _WidgetFakePronunciationEngine();
+    final pronunciation = PronunciationController(engine: fakeEngine);
+    final entry = DictionaryEntry.samples.first;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WordDetailScreen(
+          controller: learning,
+          entry: entry,
+          pronunciationController: pronunciation,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Play English pronunciation
+    await tester.tap(find.byTooltip('Play English pronunciation'));
+    await tester.pumpAndSettle();
+    expect(fakeEngine.spoken, contains('en-US:Serenity'));
+    expect(find.text('Playing...'), findsOneWidget);
+    expect(find.text('Pause'), findsOneWidget);
+
+    // Pause English pronunciation
+    await tester.tap(find.text('Pause'));
+    await tester.pumpAndSettle();
+    expect(fakeEngine.pauseCount, 1);
+    expect(find.text('Paused'), findsOneWidget);
+    expect(find.text('Resume'), findsOneWidget);
+
+    // Play Tamil pronunciation (stops English and speaks Tamil)
+    await tester.tap(find.byTooltip('Play தமிழ் pronunciation'));
+    await tester.pumpAndSettle();
+    expect(fakeEngine.stopCount, 1);
+    expect(fakeEngine.spoken, contains('ta-IN:அமைதி'));
+    expect(find.byTooltip('Pause தமிழ் pronunciation'), findsOneWidget);
+
+    // Stop Tamil pronunciation
+    await tester.tap(find.byTooltip('Stop தமிழ் pronunciation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Playing...'), findsNothing);
+    expect(find.text('Paused'), findsNothing);
+
+    pronunciation.dispose();
+    learning.dispose();
   });
 
   testWidgets('Theme toggle switches between light and dark modes',

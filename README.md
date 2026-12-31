@@ -21,6 +21,7 @@ This repository includes the custom `TransliaLogo` emblem, `SplashScreen`, 3-sli
 | **Framework & Language** | Flutter `3.50.4`, Dart `3.14.4` |
 | **UI & Design** | Material 3 (`material_ui`, light & dark `ThemeData`, `ThemeExtension`) |
 | **Typography & Fonts** | `google_fonts` (`Plus Jakarta Sans` for English, `Noto Sans Tamil` for Tamil) |
+| **Audio Pronunciation (TTS)** | `flutter_tts` (`en-US` & `ta-IN` playback with play/pause/stop controls) |
 | **Local Storage & Auth** | `shared_preferences`, `crypto` (salted SHA-256 hashing) |
 | **App Icons** | `flutter_launcher_icons` (optional, via `assets/icon.png`) |
 | **Testing & Quality** | `flutter_test`, `flutter analyze`, `flutter_lints` |
@@ -190,7 +191,7 @@ A full bilingual word detail view (`lib/screens/word_detail_screen.dart`), opene
 
 - **Translations Hero Card:** Category and bilingual part-of-speech badges, prominent English word & Tamil translation (`Noto Sans Tamil`), and learned status pill.
 - **Meanings (`Meanings · பொருள்கள்`):** Clear English and Tamil definitions side by side in a structured card.
-- **Pronunciation (`Pronunciation · உச்சரிப்பு`):** Separate English phonetic guide (`pronunciationEn`, e.g., `/sə-ˈren-ə-ti/`) and Tamil transliteration (`pronunciation`, e.g., `/a-mai-dhi/`).
+- **Pronunciation (`Pronunciation · உச்சரிப்பு`):** Separate English phonetic guide (`pronunciationEn`, e.g., `/sə-ˈren-ə-ti/`) and Tamil transliteration (`pronunciation`, e.g., `/a-mai-dhi/`) cards with **Play / Pause / Resume / Stop** audio controls (`flutter_tts`).
 - **Part of Speech (`Part of Speech · சொல் வகை`):** Grammatical classification displayed in both English (e.g., `Noun`) and Tamil (`partOfSpeechTa`, e.g., `பெயர்ச்சொல்`).
 - **Synonyms (`Synonyms · இணைச்சொற்கள்`):** Grouped English (`synonymsEn`) and Tamil (`synonymsTa`) synonym chips for all 20 curated words.
 - **Examples & Actions:** Multiple numbered `UsageExample` cards pairing clear English sentences and Tamil translations with context badges (`Nature`, `Conversation`, `Workplace`, `Travel`, etc.) and optional usage notes, app bar **Copy** (clipboard + snackbar confirmation) and **Bookmark** toggles, plus **`Mark Learned`** / **`Learned`** and **`Save`** / **`Saved`** controls synced live with `LearningController`.
@@ -210,6 +211,24 @@ Translia's offline starter dictionary (`lib/models/dictionary_entry.dart`) now i
 | **Greeting (`வாழ்த்துச்சொல்`)** | `Hello · வணக்கம்` |
 
 Each `UsageExample` stores a **context label**, **English sentence**, **clear Tamil translation**, and optional **usage note**, displayed in full on `WordDetailScreen` and previewed on revealed flashcards in `PracticeScreen`.
+
+---
+
+## Audio Pronunciation (English & Tamil)
+
+Translia provides spoken pronunciation for both **English (`en-US`)** and **Tamil (`ta-IN`)** words powered by `flutter_tts`:
+
+- **Service & Controller (`lib/services/pronunciation_service.dart`):**
+  - `PronunciationLanguage` (`english` / `tamil`) with locale mapping (`en-US` / `ta-IN`).
+  - `PronunciationEngine` abstraction with `FlutterTtsPronunciationEngine` for Android & Web (making unit/widget tests deterministic without platform channels).
+  - `PronunciationController` (`ChangeNotifier`) managing **`idle`**, **`playing`**, and **`paused`** states, single active utterance switching, resume-from-pause replay (reliable across Android & Web), stop reset, and friendly inline error feedback when a voice isn't installed.
+- **Reusable Controls (`lib/widgets/pronunciation_control.dart`):**
+  - `PronunciationIconButton` — compact Play/Pause icon button with accessible tooltips (`Play / Pause / Resume <language> pronunciation`).
+  - `PronunciationCard` — phonetic card displaying live `Playing...` / `Paused` status, **`Play` / `Pause` / `Resume`** tonal button, and **`Stop`** button.
+- **Where It Appears:** **`WordDetailScreen`** (hero card inline buttons + dedicated English & Tamil pronunciation cards), **`PracticeScreen`** flashcards, **`EnglishToTamilSearchScreen`**, and **`TamilToEnglishSearchScreen`** result cards.
+- **Android TTS Discovery:** `android/app/src/main/AndroidManifest.xml` declares `<action android:name="android.intent.action.TTS_SERVICE" />` inside `<queries>` for Android 11+ TTS engine visibility.
+
+> **Device Voice Note:** Tamil (`ta-IN`) pronunciation depends on the device/browser having a Tamil TTS voice installed. If unavailable, Translia handles it gracefully and displays a dismissible audio notice instead of crashing.
 
 ---
 
@@ -250,7 +269,8 @@ Each `UsageExample` stores a **context label**, **English sentence**, **clear Ta
 │   │   │   └── word_detail_screen.dart # Full bilingual word detail view
 │   │   ├── services/               # Business logic, storage & external services
 │   │   │   ├── auth_service.dart   # Local auth & SHA-256 session service
-│   │   │   └── preferences_service.dart # Local onboarding state persistence
+│   │   │   ├── preferences_service.dart # Local onboarding state persistence
+│   │   │   └── pronunciation_service.dart # English & Tamil TTS play/pause service
 │   │   ├── theme/                  # Design system tokens & ThemeData
 │   │   │   ├── app_colors.dart     # Brand, neutral, semantic colors & gradients
 │   │   │   ├── app_spacing.dart    # Spacing, gap, radius, and size tokens
@@ -262,6 +282,7 @@ Each `UsageExample` stores a **context label**, **English sentence**, **clear Ta
 │   │   ├── widgets/                # Reusable design system widgets
 │   │   │   ├── language_badge.dart # EN / TA pill badge
 │   │   │   ├── onboarding_illustration.dart # Vector dictionary feature illustrations
+│   │   │   ├── pronunciation_control.dart # Play/Pause/Stop pronunciation widgets
 │   │   │   ├── section_header.dart # Section title & subtitle header
 │   │   │   ├── translia_button.dart# Reusable button variants & sizes
 │   │   │   ├── translia_card.dart  # Reusable card variants
@@ -273,6 +294,7 @@ Each `UsageExample` stores a **context label**, **English sentence**, **clear Ta
 │   ├── test/
 │   │   ├── auth_service_test.dart  # Unit tests for AuthService & AuthController
 │   │   ├── learning_controller_test.dart # Unit tests for dictionary & stats state
+│   │   ├── pronunciation_controller_test.dart # Unit tests for TTS play/pause/stop
 │   │   ├── validators_test.dart    # Unit tests for form validators
 │   │   └── widget_test.dart        # Widget tests (splash, onboarding, auth, dashboard)
 │   ├── web/                        # Web platform config & manifest
@@ -325,7 +347,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (34 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (39 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

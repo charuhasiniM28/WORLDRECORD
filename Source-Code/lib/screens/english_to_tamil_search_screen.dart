@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
+import '../services/pronunciation_service.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 import 'word_detail_screen.dart';
@@ -26,6 +27,7 @@ class EnglishToTamilSearchScreen extends StatefulWidget {
 class _EnglishToTamilSearchScreenState
     extends State<EnglishToTamilSearchScreen> {
   late final TextEditingController _searchController;
+  late final PronunciationController _pronunciation;
   String _query = '';
 
   @override
@@ -33,10 +35,12 @@ class _EnglishToTamilSearchScreenState
     super.initState();
     _query = widget.initialQuery.trim();
     _searchController = TextEditingController(text: _query);
+    _pronunciation = PronunciationController();
   }
 
   @override
   void dispose() {
+    _pronunciation.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -294,6 +298,7 @@ class _EnglishToTamilSearchScreenState
                           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                           child: _EnglishResultCard(
                             entry: entry,
+                            pronunciation: _pronunciation,
                             isBookmarked:
                                 widget.controller.isBookmarked(entry.id),
                             isLearned: widget.controller.isLearned(entry.id),
@@ -327,6 +332,7 @@ class _EnglishToTamilSearchScreenState
 class _EnglishResultCard extends StatelessWidget {
   const _EnglishResultCard({
     required this.entry,
+    required this.pronunciation,
     required this.isBookmarked,
     required this.isLearned,
     required this.onToggleBookmark,
@@ -335,6 +341,7 @@ class _EnglishResultCard extends StatelessWidget {
   });
 
   final DictionaryEntry entry;
+  final PronunciationController pronunciation;
   final bool isBookmarked;
   final bool isLearned;
   final VoidCallback onToggleBookmark;
@@ -374,6 +381,21 @@ class _EnglishResultCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              PronunciationIconButton(
+                controller: pronunciation,
+                audioKey: 'en_search_en_${entry.id}',
+                text: entry.english,
+                language: PronunciationLanguage.english,
+                size: 36,
+              ),
+              AppSpacing.hGapXxs,
+              PronunciationIconButton(
+                controller: pronunciation,
+                audioKey: 'en_search_ta_${entry.id}',
+                text: entry.tamil,
+                language: PronunciationLanguage.tamil,
+                size: 36,
               ),
               IconButton(
                 tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark word',
