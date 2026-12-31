@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 import 'category_words_screen.dart';
 import 'english_to_tamil_search_screen.dart';
+import 'level_words_screen.dart';
 import 'tamil_to_english_search_screen.dart';
 import 'word_detail_screen.dart';
 
@@ -234,6 +235,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     _DailyGoalCard(stats: stats),
                     AppSpacing.gapSm,
                     _StatsGrid(stats: stats),
+                    AppSpacing.gapXl,
+                    VocabularyLevelsSection(
+                      controller: _controller,
+                      onSelectLevel: (level) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => LevelWordsScreen(
+                              controller: _controller,
+                              level: level,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                     AppSpacing.gapXl,
                     VocabularyCategoriesSection(
                       controller: _controller,

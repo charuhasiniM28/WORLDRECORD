@@ -143,6 +143,12 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                 foregroundColor: Colors.white,
                               ),
                               LanguageBadge(
+                                label: entry.level.label,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.2),
+                                foregroundColor: Colors.white,
+                              ),
+                              LanguageBadge(
                                 label: posLabelEn,
                                 backgroundColor:
                                     Colors.white.withValues(alpha: 0.2),

@@ -721,6 +721,59 @@ void main() {
     expect(find.text('உணவு'), findsOneWidget);
   });
 
+  testWidgets(
+      'Vocabulary levels section displays Beginner, Intermediate, and Advanced and opens level words',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Vocabulary Levels'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vocabulary Levels'), findsOneWidget);
+    expect(find.text('Beginner'), findsOneWidget);
+    expect(find.text('தொடக்க நிலை'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
+    expect(find.text('இடைநிலை'), findsOneWidget);
+    expect(find.text('Advanced'), findsOneWidget);
+    expect(find.text('மேம்பட்ட நிலை'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Advanced'));
+    await tester.tap(find.text('Advanced'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Serenity'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Eloquence'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Eloquence'), findsOneWidget);
+
+    await tester.tap(find.text('Eloquence'));
+    await tester.pumpAndSettle();
+    expect(find.text('Word Details · சொல் விவரம்'), findsOneWidget);
+    expect(find.text('சொல்லாட்சி'), findsOneWidget);
+    expect(find.text('Advanced'), findsWidgets);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

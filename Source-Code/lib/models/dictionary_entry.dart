@@ -1,3 +1,7 @@
+import 'vocabulary_level.dart';
+
+export 'vocabulary_level.dart';
+
 /// Translation direction for Translia's bilingual dictionary experience.
 enum LanguageDirection {
   englishToTamil,
@@ -55,6 +59,7 @@ class DictionaryEntry {
     this.synonymsEn = const <String>[],
     this.synonymsTa = const <String>[],
     this.examples = const <UsageExample>[],
+    this.level = VocabularyLevel.beginner,
   });
 
   final String id;
@@ -72,6 +77,7 @@ class DictionaryEntry {
   final List<String> synonymsEn;
   final List<String> synonymsTa;
   final List<UsageExample> examples;
+  final VocabularyLevel level;
 
   /// Returns structured [examples] when available, falling back to the primary
   /// [exampleEn] / [exampleTa] pair.
@@ -145,6 +151,7 @@ class DictionaryEntry {
       exampleEn: 'The morning lake offered complete serenity.',
       exampleTa: 'காலை ஏரி முழுமையான மன அமைதியைத் தந்தது.',
       category: 'Emotions',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Calm', 'Peace', 'Tranquility'],
       synonymsTa: <String>['சாந்தம்', 'நிம்மதி', 'தெளிவு'],
       examples: <UsageExample>[
@@ -232,6 +239,7 @@ class DictionaryEntry {
       exampleEn: 'True wisdom grows with patience and listening.',
       exampleTa: 'பொறுமையும் செவிமடுத்தலும் உண்மையான அறிவை வளர்க்கும்.',
       category: 'Values',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Insight', 'Sagacity', 'Judgment'],
       synonymsTa: <String>['ஞானம்', 'விவேகம்', 'புரிதல்'],
       examples: <UsageExample>[
@@ -260,6 +268,7 @@ class DictionaryEntry {
       exampleEn: 'She expressed heartfelt gratitude to her mentor.',
       exampleTa: 'அவர் தனது வழிகாட்டிக்கு மனமார்ந்த நன்றியைத் தெரிவித்தார்.',
       category: 'Values',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Thankfulness', 'Appreciation', 'Recognition'],
       synonymsTa: <String>['நன்றியுணர்வு', 'பாராட்டு', 'வணக்கம்'],
       examples: <UsageExample>[
@@ -288,6 +297,7 @@ class DictionaryEntry {
       exampleEn: 'Speaking a new language takes courage.',
       exampleTa: 'புதிய மொழியைப் பேச துணிவு தேவை.',
       category: 'Character',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Bravery', 'Valor', 'Boldness'],
       synonymsTa: <String>['வீரம்', 'தைரியம்', 'மனவுறுதி'],
       examples: <UsageExample>[
@@ -316,6 +326,7 @@ class DictionaryEntry {
       exampleEn: 'Clouds glowed orange along the horizon.',
       exampleTa: 'அடிவானம் முழுவதும் மேகங்கள் செந்நிறமாக ஒளிர்ந்தன.',
       category: 'Nature',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Skyline', 'Vista', 'Outlook'],
       synonymsTa: <String>['தொடுவானம்', 'வானெல்லை', 'எல்லைக்கோடு'],
       examples: <UsageExample>[
@@ -344,6 +355,7 @@ class DictionaryEntry {
       exampleEn: 'The team worked together in harmony.',
       exampleTa: 'குழுவினர் இணக்கமாக இணைந்து பணியாற்றினர்.',
       category: 'Emotions',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Balance', 'Unity', 'Concord'],
       synonymsTa: <String>['ஒத்திசைவு', 'ஒற்றுமை', 'சமநிலை'],
       examples: <UsageExample>[
@@ -372,6 +384,7 @@ class DictionaryEntry {
       exampleEn: 'Curiosity makes vocabulary learning enjoyable.',
       exampleTa: 'ஆர்வம் சொற்களஞ்சியக் கற்றலை இனிதாக்குகிறது.',
       category: 'Learning',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Interest', 'Wonder', 'Inquisitiveness'],
       synonymsTa: <String>['விருப்பம்', 'அறியாசை', 'ஆவல்'],
       examples: <UsageExample>[
@@ -400,6 +413,7 @@ class DictionaryEntry {
       exampleEn: 'Small acts of kindness brighten someone’s day.',
       exampleTa: 'சிறிய கருணைச் செயல்கள் ஒருவரின் நாளை ஒளிரச் செய்யும்.',
       category: 'Values',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Compassion', 'Gentleness', 'Warmth'],
       synonymsTa: <String>['இரக்கம்', 'அன்பு', 'தயவு'],
       examples: <UsageExample>[
@@ -428,6 +442,7 @@ class DictionaryEntry {
       exampleEn: 'Every fluent speaker began a daily journey.',
       exampleTa: 'சரளமாகப் பேசும் ஒவ்வொருவரும் தினசரி பயணத்தையே தொடங்கினர்.',
       category: 'Learning',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Voyage', 'Path', 'Expedition'],
       synonymsTa: <String>['பிரயாணம்', 'வழி', 'பயணவழி'],
       examples: <UsageExample>[
@@ -456,6 +471,7 @@ class DictionaryEntry {
       exampleEn: 'Daily practice builds steady resilience.',
       exampleTa: 'தினசரிப் பயிற்சி நிலையான மனவுறுதியை வளர்க்கிறது.',
       category: 'Character',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Strength', 'Grit', 'Perseverance'],
       synonymsTa: <String>['விடாமுயற்சி', 'தாங்குதிறன்', 'உறுதி'],
       examples: <UsageExample>[
@@ -570,6 +586,7 @@ class DictionaryEntry {
       exampleEn: 'Listen carefully to the pronunciation example.',
       exampleTa: 'உச்சரிப்பு எடுத்துக்காட்டைக் கவனமாகச் செவிமடுங்கள்.',
       category: 'Learning',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Hear', 'Attend', 'Heed'],
       synonymsTa: <String>['கேள்', 'கவனி', 'உற்றுக்கேள்'],
       examples: <UsageExample>[
@@ -627,6 +644,7 @@ class DictionaryEntry {
       exampleEn: 'Today is a bright and breezy morning.',
       exampleTa: 'இன்று பிரகாசமான மற்றும் தென்றல் வீசும் காலை.',
       category: 'Nature',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Radiant', 'Clear', 'Vivid'],
       synonymsTa: <String>['ஒளிமயமான', 'தெளிவான', 'சுடரான'],
       examples: <UsageExample>[
@@ -655,6 +673,7 @@ class DictionaryEntry {
       exampleEn: 'A gentle breeze cooled the evening courtyard.',
       exampleTa: 'மென்மையான தென்றல் மாலை முற்றத்தைக் குளிர்வித்தது.',
       category: 'Emotions',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Soft', 'Mild', 'Tender'],
       synonymsTa: <String>['இதமான', 'பண்பான', 'சாந்தமான'],
       examples: <UsageExample>[
@@ -683,6 +702,7 @@ class DictionaryEntry {
       exampleEn: 'An honest answer builds lasting trust.',
       exampleTa: 'நேர்மையான பதில் நீடித்த நம்பிக்கையை உருவாக்கும்.',
       category: 'Character',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Truthful', 'Sincere', 'Fair'],
       synonymsTa: <String>['உண்மையான', 'நியாயமான', 'நாணயமான'],
       examples: <UsageExample>[
@@ -826,6 +846,7 @@ class DictionaryEntry {
       exampleEn: 'Please show your train ticket to the conductor.',
       exampleTa: 'உங்கள் ரயில் பயணச்சீட்டை நடத்துநரிடம் காட்டவும்.',
       category: 'Travel',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Pass', 'Fare', 'Voucher'],
       synonymsTa: <String>['சீட்டு', 'அனுமதிச்சீட்டு', 'கட்டணச்சீட்டு'],
       examples: <UsageExample>[
@@ -854,6 +875,7 @@ class DictionaryEntry {
       exampleEn: 'The bus station is five minutes away.',
       exampleTa: 'பேருந்து நிலையம் ஐந்து நிமிட தூரத்தில் உள்ளது.',
       category: 'Travel',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Terminal', 'Stop', 'Depot'],
       synonymsTa: <String>['நிறுத்தம்', 'தளம்', 'முனையம்'],
       examples: <UsageExample>[
@@ -883,6 +905,7 @@ class DictionaryEntry {
       exampleEn: 'The team meeting starts at ten o’clock.',
       exampleTa: 'குழுவின் கூட்டம் பத்து மணிக்குத் தொடங்குகிறது.',
       category: 'Business',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Discussion', 'Conference', 'Session'],
       synonymsTa: <String>['ஆலோசனை', 'மாநாடு', 'சந்திப்பு'],
       examples: <UsageExample>[
@@ -911,6 +934,7 @@ class DictionaryEntry {
       exampleEn: 'The small shop earned a steady profit this year.',
       exampleTa: 'இந்த ஆண்டு அந்தச் சிறிய கடை நிலையான இலாபம் ஈட்டியது.',
       category: 'Business',
+      level: VocabularyLevel.advanced,
       synonymsEn: <String>['Gain', 'Return', 'Earnings'],
       synonymsTa: <String>['ஆதாயம்', 'வருவாய்', 'பயன்'],
       examples: <UsageExample>[
@@ -997,6 +1021,7 @@ class DictionaryEntry {
       exampleEn: 'She writes software on her computer.',
       exampleTa: 'அவர் தனது கணினியில் மென்பொருள் எழுதுகிறார்.',
       category: 'Technology',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Device', 'System', 'Workstation'],
       synonymsTa: <String>['கணிப்பொறி', 'மடிக்கணினி', 'சாதனம்'],
       examples: <UsageExample>[
@@ -1025,6 +1050,7 @@ class DictionaryEntry {
       exampleEn: 'The internet helps people learn new languages.',
       exampleTa: 'புதிய மொழிகளைக் கற்க இணையம் மக்களுக்கு உதவுகிறது.',
       category: 'Technology',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Web', 'Network', 'Online'],
       synonymsTa: <String>['வலைத்தளம்', 'வலைப்பின்னல்', 'இணையதளம்'],
       examples: <UsageExample>[
@@ -1054,6 +1080,7 @@ class DictionaryEntry {
       exampleEn: 'I received your message this afternoon.',
       exampleTa: 'இன்று மதியம் உங்கள் செய்தியைப் பெற்றேன்.',
       category: 'Communication',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Note', 'Notice', 'Text'],
       synonymsTa: <String>['தகவல்', 'அறிவிப்பு', 'குறுஞ்செய்தி'],
       examples: <UsageExample>[
@@ -1082,6 +1109,7 @@ class DictionaryEntry {
       exampleEn: 'Feel free to ask any question in class.',
       exampleTa: 'வகுப்பில் எந்தக் கேள்வியையும் தயங்காமல் கேளுங்கள்.',
       category: 'Communication',
+      level: VocabularyLevel.intermediate,
       synonymsEn: <String>['Inquiry', 'Query', 'Doubt'],
       synonymsTa: <String>['வினா', 'சந்தேகம்', 'விசாரணை'],
       examples: <UsageExample>[
@@ -1094,6 +1122,65 @@ class DictionaryEntry {
           context: 'Conversation',
           english: 'That is a thoughtful question about Tamil grammar.',
           tamil: 'தமிழ் இலக்கணம் பற்றிய சிந்திக்கத் தூண்டும் கேள்வி அது.',
+        ),
+      ],
+    ),
+    // Additional Advanced vocabulary
+    DictionaryEntry(
+      id: 'eloquence',
+      english: 'Eloquence',
+      tamil: 'சொல்லாட்சி',
+      pronunciation: '/sol-laat-chi/',
+      pronunciationEn: '/ˈel-ə-kwəns/',
+      partOfSpeech: 'noun',
+      partOfSpeechTa: 'பெயர்ச்சொல்',
+      meaningEn: 'Fluent, graceful, and persuasive speaking or writing.',
+      meaningTa: 'தெளிவாகவும் அழகாகவும் ஈர்க்கும் விதமாகவும் பேசும் அல்லது எழுதும் திறன்.',
+      exampleEn: 'Her eloquence inspired everyone in the hall.',
+      exampleTa: 'அவரது சொல்லாட்சி அரங்கில் இருந்த அனைவரையும் ஊக்கப்படுத்தியது.',
+      category: 'Communication',
+      level: VocabularyLevel.advanced,
+      synonymsEn: <String>['Articulateness', 'Fluency', 'Expression'],
+      synonymsTa: <String>['நாவன்மை', 'பேச்சாற்றல்', 'எழுத்தாற்றல்'],
+      examples: <UsageExample>[
+        UsageExample(
+          context: 'Public Speaking',
+          english: 'Her eloquence inspired everyone in the hall.',
+          tamil: 'அவரது சொல்லாட்சி அரங்கில் இருந்த அனைவரையும் ஊக்கப்படுத்தியது.',
+        ),
+        UsageExample(
+          context: 'Literature',
+          english: 'Classical Tamil poetry is praised for its eloquence.',
+          tamil: 'சங்கத் தமிழ் இலக்கியம் அதன் சொல்லாட்சிக்காகப் போற்றப்படுகிறது.',
+        ),
+      ],
+    ),
+    DictionaryEntry(
+      id: 'perseverance',
+      english: 'Perseverance',
+      tamil: 'விடாமுயற்சி',
+      pronunciation: '/vi-daa-mu-yar-chi/',
+      pronunciationEn: '/ˌpɜːr-sə-ˈvɪər-əns/',
+      partOfSpeech: 'noun',
+      partOfSpeechTa: 'பெயர்ச்சொல்',
+      meaningEn: 'Steady effort toward a goal despite difficulty or delay.',
+      meaningTa: 'தடைகள் அல்லது தாமதங்கள் இருந்தாலும் இலக்கை நோக்கித் தொடர்ந்து முயற்சித்தல்.',
+      exampleEn: 'Perseverance helps learners master Tamil script.',
+      exampleTa: 'விடாமுயற்சி தமிழ் எழுத்துகளைச் சிறப்பாகக் கற்க உதவுகிறது.',
+      category: 'Education',
+      level: VocabularyLevel.advanced,
+      synonymsEn: <String>['Persistence', 'Dedication', 'Resolve'],
+      synonymsTa: <String>['தொடர்முயற்சி', 'உறுதிப்பாடு', 'முயற்சி'],
+      examples: <UsageExample>[
+        UsageExample(
+          context: 'Learning',
+          english: 'Perseverance helps learners master Tamil script.',
+          tamil: 'விடாமுயற்சி தமிழ் எழுத்துகளைச் சிறப்பாகக் கற்க உதவுகிறது.',
+        ),
+        UsageExample(
+          context: 'Career',
+          english: 'His quiet perseverance led to a strong business.',
+          tamil: 'அவரது அமைதியான விடாமுயற்சி வலுவான வணிகத்திற்கு வழிவகுத்தது.',
         ),
       ],
     ),

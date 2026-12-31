@@ -141,10 +141,11 @@ Translia implements offline-first local authentication and session management (n
 The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry` (`lib/models/dictionary_entry.dart`), `LearningStats` (`lib/models/learning_stats.dart`), and `LearningController` (`lib/providers/learning_controller.dart`):
 
 - **Personalized Bilingual Greeting:** Time-aware English and Tamil greeting (`Good morning` / `காலை வணக்கம்`, `Good afternoon` / `மதிய வணக்கம்`, `Good evening` / `மாலை வணக்கம்`) with the active user's first name, avatar initials, and `Active` / `Guest` badge.
-- **Instant Bilingual Search Bar:** Live filtering across 34 curated English–Tamil words (nouns, verbs, adjectives, greeting, and topic vocabulary), pronunciations, meanings, and categories, with clear button and search count tracking.
+- **Instant Bilingual Search Bar:** Live filtering across 36 curated English–Tamil words (nouns, verbs, adjectives, greeting, topic, and level vocabulary), pronunciations, meanings, and categories, with clear button and search count tracking.
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
 - **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
 - **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
+- **Vocabulary Levels (`சொல் நிலைகள்`):** Bilingual **Beginner (`தொடக்க நிலை`)**, **Intermediate (`இடைநிலை`)**, and **Advanced (`மேம்பட்ட நிலை`)** cards with descriptions, learned progress bars, and navigation to `LevelWordsScreen`.
 - **Vocabulary Categories (`சொல் வகைகள்`):** Responsive topic grid featuring **Daily Life**, **Education**, **Travel**, **Business**, **Food**, **Technology**, and **Communication** with word counts, learned progress, and navigation to `CategoryWordsScreen`.
 - **Explore Words & Detailed View:** Quick word tiles open the full bilingual `WordDetailScreen` with English/Tamil translations, meanings, pronunciations, parts of speech, synonyms, example sentences, copy, save, and mark-learned actions.
 
@@ -157,7 +158,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 | Tab | Screen | Highlights |
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
-| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
+| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), **level filter chips** (`All Levels`, `Beginner`, `Intermediate`, `Advanced`), category filter chips, and dedicated **`EN → Tamil`** & **`TA → EN`** search shortcuts |
 | **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + bilingual example preview + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
 | **Saved** | `SavedScreen` | Bookmarked words list with live count badge, quick unbookmark, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
@@ -202,7 +203,7 @@ A full bilingual word detail view (`lib/screens/word_detail_screen.dart`), opene
 
 ## Bilingual Vocabulary & Example Sentences
 
-Translia's offline starter dictionary (`lib/models/dictionary_entry.dart`) now includes **34 curated English–Tamil vocabulary words** across nouns, verbs, adjectives, a greeting, and 7 everyday topics, each backed by `UsageExample` pairs (2 per word, **68 clear bilingual examples**):
+Translia's offline starter dictionary (`lib/models/dictionary_entry.dart`) now includes **36 curated English–Tamil vocabulary words** across nouns, verbs, adjectives, a greeting, 7 everyday topics, and 3 proficiency levels, each backed by `UsageExample` pairs (2 per word, **72 clear bilingual examples**):
 
 | Part of Speech | Sample Words |
 |---|---|
@@ -230,6 +231,18 @@ A responsive bilingual topic grid (`lib/widgets/vocabulary_categories_section.da
 | **Communication** | `தொடர்பு` | `Message · செய்தி`, `Question · கேள்வி` |
 
 All 7 topics also appear automatically as filter chips in **`DictionaryScreen`**.
+
+---
+
+## Vocabulary Levels (Beginner, Intermediate & Advanced)
+
+Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
+
+| Level | தமிழ் | Count | Sample Words |
+|---|---|---|---|
+| **Beginner** | `தொடக்க நிலை` | 12 | `Hello · வணக்கம்`, `Morning · காலை`, `Home · வீடு`, `Meal · உணவு`, `Water · தண்ணீர்`, `Book · புத்தகம்` |
+| **Intermediate** | `இடைநிலை` | 12 | `Ticket · பயணச்சீட்டு`, `Station · நிலையம்`, `Meeting · கூட்டம்`, `Computer · கணினி`, `Internet · இணையம்`, `Message · செய்தி` |
+| **Advanced** | `மேம்பட்ட நிலை` | 12 | `Serenity · அமைதி`, `Wisdom · அறிவு`, `Resilience · மனவுறுதி`, `Profit · இலாபம்`, `Eloquence · சொல்லாட்சி`, `Perseverance · விடாமுயற்சி` |
 
 ---
 
@@ -268,7 +281,8 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
 │   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
 │   │   │   ├── onboarding_item.dart# Bilingual onboarding slide model & content
-│   │   │   └── vocabulary_category.dart # 7 everyday bilingual topic definitions
+│   │   │   ├── vocabulary_category.dart # 7 everyday bilingual topic definitions
+│   │   │   └── vocabulary_level.dart # Beginner, Intermediate & Advanced levels
 │   │   ├── providers/              # State management / providers
 │   │   │   ├── auth_controller.dart# Session ChangeNotifier controller
 │   │   │   └── learning_controller.dart # Dashboard search, daily word & stats state
@@ -278,6 +292,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
 │   │   │   ├── english_to_tamil_search_screen.dart # Dedicated English → Tamil search
 │   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
+│   │   │   ├── level_words_screen.dart # Words browser for a proficiency level
 │   │   │   ├── login_screen.dart   # Email/password login with auth feedback
 │   │   │   ├── main_shell.dart     # 5-tab Material 3 bottom navigation shell
 │   │   │   ├── onboarding_screen.dart # 3-slide bilingual onboarding flow
@@ -309,6 +324,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── translia_card.dart  # Reusable card variants
 │   │   │   ├── translia_logo.dart  # Vector A ↔ அ brand logo emblem
 │   │   │   ├── vocabulary_categories_section.dart # 7-topic bilingual category grid
+│   │   │   ├── vocabulary_levels_section.dart # Beginner/Intermediate/Advanced cards
 │   │   │   ├── word_detail_sheet.dart # Shared bilingual word detail modal
 │   │   │   └── widgets.dart        # Barrel export
 │   │   ├── app.dart                # Root TransliaApp (splash, onboarding, login, theme)
@@ -369,7 +385,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (41 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (43 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

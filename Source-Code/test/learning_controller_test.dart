@@ -101,6 +101,20 @@ void main() {
         expect(words.length, greaterThanOrEqualTo(2), reason: category.title);
       }
     });
+
+    test('vocabulary levels balance Beginner, Intermediate, and Advanced words',
+        () {
+      expect(DictionaryEntry.samples.length, 36);
+      for (final level in VocabularyLevel.values) {
+        final words = DictionaryEntry.samples
+            .where((entry) => entry.level == level)
+            .toList();
+        expect(words.length, 12, reason: level.label);
+        expect(level.labelTa, isNotEmpty);
+        expect(level.description, isNotEmpty);
+        expect(level.descriptionTa, isNotEmpty);
+      }
+    });
   });
 
   group('LearningController', () {

@@ -23,6 +23,7 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   String _selectedCategory = 'All';
+  VocabularyLevel? _selectedLevel;
 
   @override
   void dispose() {
@@ -49,9 +50,11 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
         final filtered = widget.controller.entries.where((entry) {
           final matchesCategory = _selectedCategory == 'All' ||
               entry.category == _selectedCategory;
+          final matchesLevel =
+              _selectedLevel == null || entry.level == _selectedLevel;
           final matchesSearch =
               _query.trim().isEmpty || entry.matchesQuery(_query);
-          return matchesCategory && matchesSearch;
+          return matchesCategory && matchesLevel && matchesSearch;
         }).toList();
 
         return Scaffold(
@@ -174,6 +177,37 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
                         ),
                       ),
                     ),
+                    SizedBox(
+                      height: 44,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        children: [
+                          ChoiceChip(
+                            label: const Text('All Levels'),
+                            selected: _selectedLevel == null,
+                            onSelected: (_) =>
+                                setState(() => _selectedLevel = null),
+                          ),
+                          ...VocabularyLevel.values.map(
+                            (level) => Padding(
+                              padding: const EdgeInsets.only(
+                                left: AppSpacing.xs,
+                              ),
+                              child: ChoiceChip(
+                                label: Text(level.label),
+                                selected: _selectedLevel == level,
+                                onSelected: (_) =>
+                                    setState(() => _selectedLevel = level),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    AppSpacing.gapXxs,
                     SizedBox(
                       height: 44,
                       child: ListView.separated(
