@@ -23,6 +23,10 @@ class LearningController extends ChangeNotifier {
   static const String _recentHistoryKey = 'translia_recent_searches_history';
   static const String _bestQuizTaEnKey = 'translia_best_quiz_ta_en';
   static const String _bestQuizEnTaKey = 'translia_best_quiz_en_ta';
+  static const String _quizzesCompletedKey = 'translia_quizzes_completed';
+  static const String _quizCorrectKey = 'translia_quiz_correct_total';
+  static const String _quizTotalKey = 'translia_quiz_questions_total';
+  static const String _dailyActivityKey = 'translia_daily_activity_map';
   static final RegExp _tamilUnicode = RegExp(r'[\u0B80-\u0BFF]');
 
   final List<DictionaryEntry> _entries;
@@ -38,6 +42,10 @@ class LearningController extends ChangeNotifier {
   int _streakDays = 1;
   int _bestQuizScoreTaEn = 0;
   int _bestQuizScoreEnTa = 0;
+  int _completedQuizzes = 0;
+  int _quizCorrectTotal = 0;
+  int _quizQuestionsTotal = 0;
+  final Map<String, int> _dailyActivity = <String, int>{};
   bool _isInitialized = false;
 
   LanguageDirection get direction => _direction;
@@ -45,6 +53,10 @@ class LearningController extends ChangeNotifier {
   bool get isInitialized => _isInitialized;
   int get bestQuizScoreTaEn => _bestQuizScoreTaEn;
   int get bestQuizScoreEnTa => _bestQuizScoreEnTa;
+  int get completedQuizzes => _completedQuizzes;
+  int get quizCorrectTotal => _quizCorrectTotal;
+  int get quizQuestionsTotal => _quizQuestionsTotal;
+  Map<String, int> get dailyActivity => Map.unmodifiable(_dailyActivity);
   List<DictionaryEntry> get entries => List.unmodifiable(_entries);
   List<String> get recentEnglishSearches =>
       List.unmodifiable(_recentEnglishSearches);
@@ -90,6 +102,11 @@ class LearningController extends ChangeNotifier {
         streakDays: _streakDays,
         savedWords: _bookmarkedIds.length,
         searchesToday: _searchesToday,
+        completedQuizzes: _completedQuizzes,
+        quizCorrectAnswers: _quizCorrectTotal,
+        quizTotalQuestions: _quizQuestionsTotal,
+        totalVocabulary: _entries.length,
+        dailyActivity: Map<String, int>.unmodifiable(_dailyActivity),
       );
 
   /// Loads saved dashboard state from [SharedPreferences].
@@ -121,6 +138,24 @@ class LearningController extends ChangeNotifier {
       _streakDays = prefs.getInt(_streakKey) ?? 1;
       _bestQuizScoreTaEn = prefs.getInt(_bestQuizTaEnKey) ?? 0;
       _bestQuizScoreEnTa = prefs.getInt(_bestQuizEnTaKey) ?? 0;
+      _completedQuizzes = prefs.getInt(_quizzesCompletedKey) ?? 0;
+      _quizCorrectTotal = prefs.getInt(_quizCorrectKey) ?? 0;
+      _quizQuestionsTotal = prefs.getInt(_quizTotalKey) ?? 0;
+
+      final savedActivity = prefs.getString(_dailyActivityKey);
+      if (savedActivity != null) {
+        try {
+          final decoded = jsonDecode(savedActivity) as Map<String, dynamic>;
+          _dailyActivity.clear();
+          decoded.forEach((key, value) {
+            if (value is int) {
+              _dailyActivity[key] = value;
+            }
+          });
+        } catch (_) {
+          // Ignore corrupted activity payload cleanly.
+        }
+      }
 
       final savedRecentEnglish = prefs.getStringList(_recentEnglishKey);
       if (savedRecentEnglish != null) {
@@ -221,12 +256,27 @@ class LearningController extends ChangeNotifier {
     );
   }
 
+  Future<void> _recordDailyActivity([int delta = 1]) async {
+    final key = LearningStats.formatDateKey(DateTime.now());
+    _dailyActivity[key] = (_dailyActivity[key] ?? 0) + delta;
+
+    // Keep only the most recent 30 days to keep storage compact.
+    if (_dailyActivity.length > 30) {
+      final sortedKeys = _dailyActivity.keys.toList()..sort();
+      for (final oldKey in sortedKeys.take(_dailyActivity.length - 30)) {
+        _dailyActivity.remove(oldKey);
+      }
+    }
+    await _persistString(_dailyActivityKey, jsonEncode(_dailyActivity));
+  }
+
   Future<void> recordSearch(String query) async {
     final trimmed = query.trim();
     _searchQuery = trimmed;
     if (trimmed.isNotEmpty) {
       _searchesToday += 1;
       await _persistInt(_searchesKey, _searchesToday);
+      await _recordDailyActivity();
       final inferredDirection = _tamilUnicode.hasMatch(trimmed)
           ? LanguageDirection.tamilToEnglish
           : _direction;
@@ -246,6 +296,7 @@ class LearningController extends ChangeNotifier {
       _recentEnglishSearches.removeRange(6, _recentEnglishSearches.length);
     }
     await _addUnifiedRecentSearch(trimmed, LanguageDirection.englishToTamil);
+    await _recordDailyActivity();
     notifyListeners();
     await _persistInt(_searchesKey, _searchesToday);
     await _persistStringList(_recentEnglishKey, _recentEnglishSearches);
@@ -268,6 +319,7 @@ class LearningController extends ChangeNotifier {
       _recentTamilSearches.removeRange(6, _recentTamilSearches.length);
     }
     await _addUnifiedRecentSearch(trimmed, LanguageDirection.tamilToEnglish);
+    await _recordDailyActivity();
     notifyListeners();
     await _persistInt(_searchesKey, _searchesToday);
     await _persistStringList(_recentTamilKey, _recentTamilSearches);
@@ -336,28 +388,43 @@ class LearningController extends ChangeNotifier {
     await _persistStringList(_bookmarksKey, const <String>[]);
   }
 
-  /// Saves a new high score for the specified quiz direction (`tamilToEnglish`
-  /// when [englishToTamil] is false, `englishToTamil` when true).
+  /// Saves quiz completion metrics, updates overall accuracy totals, records
+  /// daily learning activity, and updates the direction high score.
   Future<void> recordQuizScore({
     required bool englishToTamil,
     required int score,
+    int totalQuestions = 0,
   }) async {
-    if (englishToTamil) {
-      if (score <= _bestQuizScoreEnTa) return;
-      _bestQuizScoreEnTa = score;
-      notifyListeners();
-      await _persistInt(_bestQuizEnTaKey, score);
-    } else {
-      if (score <= _bestQuizScoreTaEn) return;
-      _bestQuizScoreTaEn = score;
-      notifyListeners();
-      await _persistInt(_bestQuizTaEnKey, score);
+    _completedQuizzes += 1;
+    if (totalQuestions > 0) {
+      _quizCorrectTotal += score;
+      _quizQuestionsTotal += totalQuestions;
+      await _persistInt(_quizCorrectKey, _quizCorrectTotal);
+      await _persistInt(_quizTotalKey, _quizQuestionsTotal);
     }
+    await _persistInt(_quizzesCompletedKey, _completedQuizzes);
+    await _recordDailyActivity();
+
+    if (englishToTamil) {
+      if (score > _bestQuizScoreEnTa) {
+        _bestQuizScoreEnTa = score;
+        await _persistInt(_bestQuizEnTaKey, score);
+      }
+    } else {
+      if (score > _bestQuizScoreTaEn) {
+        _bestQuizScoreTaEn = score;
+        await _persistInt(_bestQuizTaEnKey, score);
+      }
+    }
+    notifyListeners();
   }
 
   Future<void> toggleLearned(String id) async {
-    if (!_learnedIds.remove(id)) {
-      _learnedIds.add(id);
+    final added = _learnedIds.add(id);
+    if (!added) {
+      _learnedIds.remove(id);
+    } else {
+      await _recordDailyActivity();
     }
     notifyListeners();
     await _persistStringList(_learnedKey, _learnedIds.toList());

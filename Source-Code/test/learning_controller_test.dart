@@ -431,5 +431,43 @@ void main() {
       expect(perfect.accuracyPercent, 100);
       expect(perfect.performanceTitle, contains('Outstanding'));
     });
+
+    test('tracks completed quizzes, accuracy, and 7-day daily activity',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      await controller.recordSearch('Serenity');
+      await controller.toggleLearned('wisdom');
+      await controller.recordQuizScore(
+        englishToTamil: false,
+        score: 8,
+        totalQuestions: 10,
+      );
+      await controller.recordQuizScore(
+        englishToTamil: true,
+        score: 4,
+        totalQuestions: 5,
+      );
+
+      final stats = controller.stats;
+      expect(stats.completedQuizzes, 2);
+      expect(stats.quizCorrectAnswers, 12);
+      expect(stats.quizTotalQuestions, 15);
+      expect(stats.overallAccuracyPercent, 80);
+      expect(stats.todayActivityCount(), 4);
+
+      final week = stats.last7DaysActivity();
+      expect(week, hasLength(7));
+      expect(week.last.isToday, isTrue);
+      expect(week.last.count, 4);
+
+      // Persists across fresh controller instance
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.stats.completedQuizzes, 2);
+      expect(reloaded.stats.overallAccuracyPercent, 80);
+      expect(reloaded.stats.todayActivityCount(), 4);
+    });
   });
 }

@@ -9,6 +9,7 @@ import 'package:translia/models/fill_blank_item.dart';
 import 'package:translia/models/quiz_result.dart';
 import 'package:translia/models/sentence_translation_item.dart';
 import 'package:translia/providers/learning_controller.dart';
+import 'package:translia/screens/progress_dashboard_screen.dart';
 import 'package:translia/screens/quiz_result_screen.dart';
 import 'package:translia/screens/word_detail_screen.dart';
 import 'package:translia/services/auth_service.dart';
@@ -1519,6 +1520,53 @@ void main() {
     await tester.tap(find.text('Retake Quiz'));
     await tester.pumpAndSettle();
     expect(retaken, isTrue);
+  });
+
+  testWidgets(
+      'ProgressDashboardScreen displays learned words, quizzes, accuracy, and 7-day activity',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.initialize();
+    await controller.recordSearch('Light');
+    await controller.toggleLearned('wisdom');
+    await controller.recordQuizScore(
+      englishToTamil: false,
+      score: 4,
+      totalQuestions: 5,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProgressDashboardScreen(controller: controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Learning Progress · கற்றல் முன்னேற்றம்'),
+      findsOneWidget,
+    );
+    expect(find.text('Words Learned'), findsOneWidget);
+    expect(find.text('Quizzes Done'), findsOneWidget);
+    expect(find.text('Quiz Accuracy'), findsOneWidget);
+    expect(find.text('Active Today'), findsOneWidget);
+    expect(find.text('80%'), findsOneWidget);
+    expect(find.text('4 / 5'), findsOneWidget);
+    expect(find.text('Daily Learning Activity'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Mastery by Level'), findsOneWidget);
+    expect(find.text('Beginner'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
+    expect(find.text('Advanced'), findsOneWidget);
+    expect(find.text('Quiz Performance'), findsOneWidget);
+    expect(find.text('Best தமிழ் → EN Score'), findsOneWidget);
+
+    controller.dispose();
   });
 
   testWidgets('Theme toggle switches between light and dark modes',

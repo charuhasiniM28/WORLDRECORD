@@ -145,7 +145,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 - **Recent Searches (`சமீபத்திய தேடல்கள்`):** Unified quick-access list of previously searched Tamil and English words directly below the search bar (when idle), with direction badges, matched translation previews, per-item remove, and `Clear All`.
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
 - **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
-- **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
+- **Learning Statistics & Dashboard:** Daily goal progress bar (`X / 10 words learned`), 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today**, plus a **`Dashboard`** button opening the full **`ProgressDashboardScreen`**.
 - **Vocabulary Levels (`சொல் நிலைகள்`):** Bilingual **Beginner (`தொடக்க நிலை`)**, **Intermediate (`இடைநிலை`)**, and **Advanced (`மேம்பட்ட நிலை`)** cards with descriptions, learned progress bars, and navigation to `LevelWordsScreen`.
 - **Vocabulary Categories (`சொல் வகைகள்`):** Responsive topic grid featuring **Daily Life**, **Education**, **Travel**, **Business**, **Food**, **Technology**, and **Communication** with word counts, learned progress, and navigation to `CategoryWordsScreen`.
 - **Explore Words & Detailed View:** Quick word tiles open the full bilingual `WordDetailScreen` with English/Tamil translations, meanings, pronunciations, parts of speech, synonyms, example sentences, copy, save, and mark-learned actions.
@@ -332,6 +332,17 @@ A dedicated **`QuizResultScreen`** (`lib/screens/quiz_result_screen.dart`), back
 
 ---
 
+## Learning Progress Dashboard
+
+A dedicated **`ProgressDashboardScreen`** (`lib/screens/progress_dashboard_screen.dart`), accessible from both **`HomeScreen`** (**`Dashboard`** button) and **`ProfileScreen`** (**`Learning Progress Dashboard`** row):
+
+- **Mastery Hero Card:** Circular vocabulary mastery ring (`wordsLearned / 36`), streak days, and saved favorites count.
+- **Key Metrics Grid:** Displays **Words Learned**, **Quizzes Done**, overall **Quiz Accuracy %**, and **Active Today** count.
+- **7-Day Daily Learning Activity Chart:** Proportional vertical bar chart tracking daily activity (`translia_daily_activity_map`, rolling 30-day history) automatically updated on searches, learned words, and completed quizzes, with **Today** highlighted.
+- **Mastery by Level & Quiz Performance:** Progress bars for **Beginner**, **Intermediate**, and **Advanced**, plus persisted **`Correct / Total Answers`**, **`Best தமிழ் → EN Score`**, and **`Best EN → தமிழ் Score`** (`translia_quizzes_completed`, `translia_quiz_correct_total`, `translia_quiz_questions_total`).
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -398,8 +409,9 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── login_screen.dart   # Email/password login with auth feedback
 │   │   │   ├── main_shell.dart     # 5-tab Material 3 bottom navigation shell
 │   │   │   ├── onboarding_screen.dart # 3-slide bilingual onboarding flow
-│   │   │   ├── practice_screen.dart# Flashcards & multiple-choice quick quiz
+│   │   │   ├── practice_screen.dart# Flashcards, quiz, blanks, match & translate
 │   │   │   ├── profile_screen.dart # Profile, preferences & logout/sign-in
+│   │   │   ├── progress_dashboard_screen.dart # Mastery, accuracy & 7-day activity
 │   │   │   ├── quiz_result_screen.dart # Quiz score, breakdown & answer review
 │   │   │   ├── register_screen.dart# Registration with confirm-password validation
 │   │   │   ├── saved_screen.dart   # Bookmarked words list & empty state
@@ -495,7 +507,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (59 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (61 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

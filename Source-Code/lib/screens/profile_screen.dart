@@ -5,6 +5,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'progress_dashboard_screen.dart';
 
 /// User profile, learning summary, theme/language settings, and session actions.
 class ProfileScreen extends StatelessWidget {
@@ -152,6 +153,28 @@ class ProfileScreen extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       child: Column(
                         children: [
+                          ListTile(
+                            leading: Icon(
+                              Icons.insights_rounded,
+                              color: colors.primary,
+                            ),
+                            title: const Text('Learning Progress Dashboard'),
+                            subtitle: Text(
+                              '${stats.wordsLearned} learned · ${stats.completedQuizzes} quizzes · ${stats.overallAccuracyPercent}% accuracy',
+                            ),
+                            trailing:
+                                const Icon(Icons.chevron_right_rounded),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ProgressDashboardScreen(
+                                    controller: learningController,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          const Divider(),
                           ListTile(
                             leading: Icon(
                               Icons.swap_horiz_rounded,

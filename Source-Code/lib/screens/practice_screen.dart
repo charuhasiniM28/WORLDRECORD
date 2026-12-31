@@ -315,10 +315,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           allEntries: allEntries,
                           pronunciationController: _pronunciation,
                           bestScore: widget.controller.bestQuizScoreEnTa,
-                          onQuizCompleted: (score, _) => widget.controller
+                          onQuizCompleted: (score, total) => widget.controller
                               .recordQuizScore(
                             englishToTamil: true,
                             score: score,
+                            totalQuestions: total,
                           ),
                         )
                       else
@@ -327,10 +328,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           allEntries: allEntries,
                           pronunciationController: _pronunciation,
                           bestScore: widget.controller.bestQuizScoreTaEn,
-                          onQuizCompleted: (score, _) => widget.controller
+                          onQuizCompleted: (score, total) => widget.controller
                               .recordQuizScore(
                             englishToTamil: false,
                             score: score,
+                            totalQuestions: total,
                           ),
                         ),
                     ] else if (_mode == _PracticeMode.fillBlanks) ...[

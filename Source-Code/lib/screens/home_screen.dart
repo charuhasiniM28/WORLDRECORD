@@ -10,6 +10,7 @@ import '../widgets/widgets.dart';
 import 'category_words_screen.dart';
 import 'english_to_tamil_search_screen.dart';
 import 'level_words_screen.dart';
+import 'progress_dashboard_screen.dart';
 import 'tamil_to_english_search_screen.dart';
 import 'word_detail_screen.dart';
 
@@ -260,9 +261,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () => _openWordDetail(dailyWord),
                     ),
                     AppSpacing.gapXl,
-                    const SectionHeader(
+                    SectionHeader(
                       title: 'Learning Statistics',
                       subtitle: 'Track your daily Tamil–English progress',
+                      trailing: TextButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ProgressDashboardScreen(
+                                controller: _controller,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.insights_rounded, size: 18),
+                        label: const Text('Dashboard'),
+                      ),
                     ),
                     AppSpacing.gapSm,
                     _DailyGoalCard(stats: stats),
