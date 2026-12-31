@@ -1,6 +1,7 @@
 export 'language_badge.dart';
 export 'onboarding_illustration.dart';
 export 'pronunciation_control.dart';
+export 'recent_searches_section.dart';
 export 'section_header.dart';
 export 'translia_button.dart';
 export 'translia_card.dart';

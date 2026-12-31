@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/auth_user.dart';
 import '../models/dictionary_entry.dart';
 import '../models/learning_stats.dart';
+import '../models/recent_search.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
@@ -69,6 +70,30 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: _controller,
           entry: entry,
         ),
+      ),
+    );
+  }
+
+  void _openRecentSearch(RecentSearchItem item) {
+    final lower = item.query.trim().toLowerCase();
+    for (final entry in _controller.entries) {
+      if (entry.english.toLowerCase() == lower ||
+          entry.tamil.toLowerCase() == lower) {
+        _openWordDetail(entry);
+        return;
+      }
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => item.isTamil
+            ? TamilToEnglishSearchScreen(
+                controller: _controller,
+                initialQuery: item.query,
+              )
+            : EnglishToTamilSearchScreen(
+                controller: _controller,
+                initialQuery: item.query,
+              ),
       ),
     );
   }
@@ -169,6 +194,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         direction: direction,
                         controller: _controller,
                         onTapEntry: _openWordDetail,
+                      ),
+                    ] else ...[
+                      AppSpacing.gapLg,
+                      RecentSearchesSection(
+                        controller: _controller,
+                        onSelectItem: _openRecentSearch,
                       ),
                     ],
                     AppSpacing.gapLg,

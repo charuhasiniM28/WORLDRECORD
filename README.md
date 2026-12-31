@@ -142,6 +142,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 
 - **Personalized Bilingual Greeting:** Time-aware English and Tamil greeting (`Good morning` / `காலை வணக்கம்`, `Good afternoon` / `மதிய வணக்கம்`, `Good evening` / `மாலை வணக்கம்`) with the active user's first name, avatar initials, and `Active` / `Guest` badge.
 - **Instant Bilingual Search Bar:** Live filtering across 36 curated English–Tamil words (nouns, verbs, adjectives, greeting, topic, and level vocabulary), pronunciations, meanings, and categories, with clear button and search count tracking.
+- **Recent Searches (`சமீபத்திய தேடல்கள்`):** Unified quick-access list of previously searched Tamil and English words directly below the search bar (when idle), with direction badges, matched translation previews, per-item remove, and `Clear All`.
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
 - **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
 - **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
@@ -234,6 +235,16 @@ All 7 topics also appear automatically as filter chips in **`DictionaryScreen`**
 
 ---
 
+## Recent Searches
+
+A unified persisted history section (`lib/widgets/recent_searches_section.dart`) on **`HomeScreen`** powered by `RecentSearchItem` (`lib/models/recent_search.dart`) and `LearningController`:
+
+- **Combined Tamil & English History:** Captures lookups from the Home search bar (auto-detecting Tamil Unicode `[\u0B80-\u0BFF]` to tag direction), `EnglishToTamilSearchScreen`, and `TamilToEnglishSearchScreen` under `translia_recent_searches_history` (up to 10 most recent, case-insensitively deduplicated).
+- **Instant Quick Access:** Displays each searched term with its `EN → TA` / `TA → EN` direction badge and matched translation preview. Tapping an exact match opens **`WordDetailScreen`** directly; partial queries open the matching directional search screen pre-filled with the term.
+- **Manage History:** Includes a subtle empty state, per-item **`×`** removal, and a **`Clear All`** action.
+
+---
+
 ## Vocabulary Levels (Beginner, Intermediate & Advanced)
 
 Bilingual proficiency tiers (`lib/models/vocabulary_level.dart`) surfaced in **`VocabularyLevelsSection`** (`lib/widgets/vocabulary_levels_section.dart`) on **`HomeScreen`**, filtered in **`DictionaryScreen`**, badged on **`WordDetailScreen`**, and browsed via **`LevelWordsScreen`** (`lib/screens/level_words_screen.dart`):
@@ -281,6 +292,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
 │   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
 │   │   │   ├── onboarding_item.dart# Bilingual onboarding slide model & content
+│   │   │   ├── recent_search.dart  # Persisted Tamil/English recent search item
 │   │   │   ├── vocabulary_category.dart # 7 everyday bilingual topic definitions
 │   │   │   └── vocabulary_level.dart # Beginner, Intermediate & Advanced levels
 │   │   ├── providers/              # State management / providers
@@ -319,6 +331,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── language_badge.dart # EN / TA pill badge
 │   │   │   ├── onboarding_illustration.dart # Vector dictionary feature illustrations
 │   │   │   ├── pronunciation_control.dart # Play/Pause/Stop pronunciation widgets
+│   │   │   ├── recent_searches_section.dart # Unified Tamil/English recent history
 │   │   │   ├── section_header.dart # Section title & subtitle header
 │   │   │   ├── translia_button.dart# Reusable button variants & sizes
 │   │   │   ├── translia_card.dart  # Reusable card variants
@@ -385,7 +398,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (43 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (45 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

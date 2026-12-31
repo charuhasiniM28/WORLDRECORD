@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/dictionary_entry.dart';
 import '../models/learning_stats.dart';
+import '../models/recent_search.dart';
 
 /// Holds Translia's home dashboard state: language direction, instant search,
 /// daily word, bookmarks, learned words, and persisted learning statistics.
@@ -17,6 +20,8 @@ class LearningController extends ChangeNotifier {
   static const String _streakKey = 'translia_streak_days';
   static const String _recentEnglishKey = 'translia_recent_english_searches';
   static const String _recentTamilKey = 'translia_recent_tamil_searches';
+  static const String _recentHistoryKey = 'translia_recent_searches_history';
+  static final RegExp _tamilUnicode = RegExp(r'[\u0B80-\u0BFF]');
 
   final List<DictionaryEntry> _entries;
 
@@ -26,6 +31,7 @@ class LearningController extends ChangeNotifier {
   final Set<String> _learnedIds = <String>{'light', 'gratitude'};
   final List<String> _recentEnglishSearches = <String>[];
   final List<String> _recentTamilSearches = <String>[];
+  final List<RecentSearchItem> _recentSearches = <RecentSearchItem>[];
   int _searchesToday = 0;
   int _streakDays = 1;
   bool _isInitialized = false;
@@ -38,6 +44,8 @@ class LearningController extends ChangeNotifier {
       List.unmodifiable(_recentEnglishSearches);
   List<String> get recentTamilSearches =>
       List.unmodifiable(_recentTamilSearches);
+  List<RecentSearchItem> get recentSearches =>
+      List.unmodifiable(_recentSearches);
 
   List<DictionaryEntry> searchEnglishToTamil(String query) {
     final trimmed = query.trim();
@@ -115,6 +123,46 @@ class LearningController extends ChangeNotifier {
           ..clear()
           ..addAll(savedRecentTamil);
       }
+
+      final savedHistory = prefs.getStringList(_recentHistoryKey);
+      if (savedHistory != null) {
+        _recentSearches.clear();
+        for (final raw in savedHistory) {
+          try {
+            final map = jsonDecode(raw) as Map<String, dynamic>;
+            final item = RecentSearchItem.fromJson(map);
+            if (item.query.isNotEmpty) {
+              _recentSearches.add(item);
+            }
+          } catch (_) {
+            // Skip corrupted history entries gracefully.
+          }
+        }
+      } else {
+        // Seed unified history from any previously saved directional lists.
+        final now = DateTime.now();
+        for (final term in _recentEnglishSearches) {
+          _recentSearches.add(
+            RecentSearchItem(
+              query: term,
+              direction: LanguageDirection.englishToTamil,
+              searchedAt: now,
+            ),
+          );
+        }
+        for (final term in _recentTamilSearches) {
+          _recentSearches.add(
+            RecentSearchItem(
+              query: term,
+              direction: LanguageDirection.tamilToEnglish,
+              searchedAt: now,
+            ),
+          );
+        }
+        if (_recentSearches.length > 10) {
+          _recentSearches.removeRange(10, _recentSearches.length);
+        }
+      }
     } catch (_) {
       // Keep sensible offline defaults if storage is unavailable.
     } finally {
@@ -136,12 +184,41 @@ class LearningController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _addUnifiedRecentSearch(
+    String query,
+    LanguageDirection direction,
+  ) async {
+    final lower = query.toLowerCase();
+    _recentSearches.removeWhere(
+      (item) => item.query.toLowerCase() == lower && item.direction == direction,
+    );
+    _recentSearches.insert(
+      0,
+      RecentSearchItem(
+        query: query,
+        direction: direction,
+        searchedAt: DateTime.now(),
+      ),
+    );
+    if (_recentSearches.length > 10) {
+      _recentSearches.removeRange(10, _recentSearches.length);
+    }
+    await _persistStringList(
+      _recentHistoryKey,
+      _recentSearches.map((item) => jsonEncode(item.toJson())).toList(),
+    );
+  }
+
   Future<void> recordSearch(String query) async {
     final trimmed = query.trim();
     _searchQuery = trimmed;
     if (trimmed.isNotEmpty) {
       _searchesToday += 1;
       await _persistInt(_searchesKey, _searchesToday);
+      final inferredDirection = _tamilUnicode.hasMatch(trimmed)
+          ? LanguageDirection.tamilToEnglish
+          : _direction;
+      await _addUnifiedRecentSearch(trimmed, inferredDirection);
     }
     notifyListeners();
   }
@@ -156,6 +233,7 @@ class LearningController extends ChangeNotifier {
     if (_recentEnglishSearches.length > 6) {
       _recentEnglishSearches.removeRange(6, _recentEnglishSearches.length);
     }
+    await _addUnifiedRecentSearch(trimmed, LanguageDirection.englishToTamil);
     notifyListeners();
     await _persistInt(_searchesKey, _searchesToday);
     await _persistStringList(_recentEnglishKey, _recentEnglishSearches);
@@ -177,9 +255,33 @@ class LearningController extends ChangeNotifier {
     if (_recentTamilSearches.length > 6) {
       _recentTamilSearches.removeRange(6, _recentTamilSearches.length);
     }
+    await _addUnifiedRecentSearch(trimmed, LanguageDirection.tamilToEnglish);
     notifyListeners();
     await _persistInt(_searchesKey, _searchesToday);
     await _persistStringList(_recentTamilKey, _recentTamilSearches);
+  }
+
+  Future<void> removeRecentSearch(RecentSearchItem target) async {
+    final lower = target.query.toLowerCase();
+    final before = _recentSearches.length;
+    _recentSearches.removeWhere(
+      (item) =>
+          item.query.toLowerCase() == lower &&
+          item.direction == target.direction,
+    );
+    if (_recentSearches.length == before) return;
+    notifyListeners();
+    await _persistStringList(
+      _recentHistoryKey,
+      _recentSearches.map((item) => jsonEncode(item.toJson())).toList(),
+    );
+  }
+
+  Future<void> clearAllRecentSearches() async {
+    if (_recentSearches.isEmpty) return;
+    _recentSearches.clear();
+    notifyListeners();
+    await _persistStringList(_recentHistoryKey, const <String>[]);
   }
 
   Future<void> clearRecentTamilSearches() async {

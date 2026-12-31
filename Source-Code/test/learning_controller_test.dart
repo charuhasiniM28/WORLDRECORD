@@ -220,5 +220,57 @@ void main() {
       await reloaded.clearRecentEnglishSearches();
       expect(reloaded.recentEnglishSearches, isEmpty);
     });
+
+    test(
+        'tracks unified Tamil and English recent searches with persistence and removal',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      expect(controller.recentSearches, isEmpty);
+
+      await controller.recordSearch('Serenity');
+      await controller.recordSearch('ஒளி');
+      await controller.recordEnglishSearch('Bridge');
+      await controller.recordTamilSearch('அமைதி');
+
+      // Newest first with accurate inferred/explicit direction
+      expect(
+        controller.recentSearches.map((e) => e.query).toList(),
+        ['அமைதி', 'Bridge', 'ஒளி', 'Serenity'],
+      );
+      expect(
+        controller.recentSearches.first.direction,
+        LanguageDirection.tamilToEnglish,
+      );
+      expect(
+        controller.recentSearches[1].direction,
+        LanguageDirection.englishToTamil,
+      );
+
+      // Deduplicates case-insensitively and moves to front
+      await controller.recordSearch('serenity');
+      expect(controller.recentSearches.first.query, 'serenity');
+      expect(controller.recentSearches, hasLength(4));
+
+      // Persists across instances
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(
+        reloaded.recentSearches.map((e) => e.query).toList(),
+        ['serenity', 'அமைதி', 'Bridge', 'ஒளி'],
+      );
+
+      // Remove a single item ('Bridge' at index 2)
+      await reloaded.removeRecentSearch(reloaded.recentSearches[2]);
+      expect(
+        reloaded.recentSearches.map((e) => e.query).toList(),
+        ['serenity', 'அமைதி', 'ஒளி'],
+      );
+
+      // Clear all
+      await reloaded.clearAllRecentSearches();
+      expect(reloaded.recentSearches, isEmpty);
+    });
   });
 }

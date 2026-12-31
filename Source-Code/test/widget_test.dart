@@ -774,6 +774,76 @@ void main() {
     expect(find.text('Advanced'), findsWidgets);
   });
 
+  testWidgets(
+      'Recent searches section records Tamil and English lookups with quick access',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(
+      find.text(
+        'No recent searches yet. Search an English or Tamil word for quick access here.',
+      ),
+      findsOneWidget,
+    );
+
+    // Search an English word
+    await tester.enterText(find.byType(TextField), 'Serenity');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    // Search a Tamil word
+    await tester.enterText(find.byType(TextField), 'ஒளி');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    // Clear search bar to reveal unified Recent Searches section
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clear All'), findsOneWidget);
+    expect(find.text('Serenity'), findsWidgets);
+    expect(find.text('ஒளி'), findsWidgets);
+
+    // Tap Tamil recent search for quick access directly to WordDetailScreen
+    await tester.tap(find.text('ஒளி').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Word Details · சொல் விவரம்'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Remove Serenity from recent searches'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byTooltip('Remove Serenity from recent searches'),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Clear All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear All'), findsNothing);
+    expect(
+      find.text(
+        'No recent searches yet. Search an English or Tamil word for quick access here.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(
