@@ -10,7 +10,7 @@
 ## Description
 
 Translia is a Flutter application scaffolded with a clean, modular architecture, a branded animated splash screen, bilingual Tamil–English dictionary onboarding screens, offline-first local authentication with session management, a 5-tab Material 3 bottom navigation shell (**Home**, **Dictionary**, **Practice**, **Saved**, **Profile**), and a modern design system tailored for **English and Tamil** interfaces.  
-This repository includes the custom `TransliaLogo` emblem, `SplashScreen`, 3-slide `OnboardingScreen`, `AuthService` + `AuthController` (salted SHA-256 hashing, session restore/expiry, guest mode, logout), `LoginScreen`, `RegisterScreen`, `MainShell` hosting the `HomeScreen` dashboard, `DictionaryScreen`, `PracticeScreen` (flashcards & quick quiz), `SavedScreen`, `ProfileScreen`, shared `WordDetailSheet`, design tokens, bilingual typography, and light/dark theme switching.
+This repository includes the custom `TransliaLogo` emblem, `SplashScreen`, 3-slide `OnboardingScreen`, `AuthService` + `AuthController` (salted SHA-256 hashing, session restore/expiry, guest mode, logout), `LoginScreen`, `RegisterScreen`, `MainShell` hosting the `HomeScreen` dashboard, `DictionaryScreen`, `EnglishToTamilSearchScreen`, `TamilToEnglishSearchScreen`, `WordDetailScreen`, `PracticeScreen` (flashcards & quick quiz), `SavedScreen`, `ProfileScreen`, shared `WordDetailSheet`, design tokens, bilingual typography, and light/dark theme switching.
 
 ---
 
@@ -144,7 +144,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
 - **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
 - **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
-- **Explore Words & Detail Sheet:** Quick word tiles opening the shared `WordDetailSheet` modal with English/Tamil meanings, pronunciation, bilingual example sentences, save, and mark-learned actions.
+- **Explore Words & Detailed View:** Quick word tiles open the full bilingual `WordDetailScreen` with English/Tamil translations, meanings, pronunciations, parts of speech, synonyms, example sentences, copy, save, and mark-learned actions.
 
 ---
 
@@ -168,7 +168,7 @@ A dedicated screen (`lib/screens/english_to_tamil_search_screen.dart`), accessib
 
 - **English Word & Keyword Search:** Enter an English word (e.g., `Serenity`, `Bridge`, `Light`) or a definition/category keyword via `DictionaryEntry.matchesEnglishQuery(...)` to look up its Tamil meaning.
 - **Quick Suggestions & Recent History:** Tap-ready English suggestion chips plus persisted recent searches (`translia_recent_english_searches` in `shared_preferences`, case-insensitively deduplicated) with **`Clear`** support.
-- **Rich Tamil Meaning Cards:** Shows the English word, pronunciation, Tamil translation (`Noto Sans Tamil`) & Tamil definition, part-of-speech & category badges, bilingual example sentences, **Bookmark**, and **`Mark Learned`** controls. Tapping opens the shared `WordDetailSheet`.
+- **Rich Tamil Meaning Cards:** Shows the English word, pronunciation, Tamil translation (`Noto Sans Tamil`) & Tamil definition, part-of-speech & category badges, bilingual example sentences, **Bookmark**, and **`Mark Learned`** controls. Tapping opens the full `WordDetailScreen`.
 - **No-Match State:** Honest offline fallback message suggesting quick sample English words when a term isn't found in the starter dataset.
 
 ---
@@ -179,8 +179,22 @@ A dedicated screen (`lib/screens/tamil_to_english_search_screen.dart`), accessib
 
 - **Tamil Unicode & Phonetic Search:** Enter Tamil script (e.g., `அமைதி`, `ஒளி`, `பாலம்`) or phonetic/Tanglish spelling (e.g., `nanri`, `oli`, `paalam`) via `DictionaryEntry.matchesTamilQuery(...)`.
 - **Quick Suggestions & Recent History:** Tap-ready Tamil suggestion chips plus persisted recent searches (`translia_recent_tamil_searches` in `shared_preferences`) with **`Clear`** support.
-- **Rich English Meaning Cards:** Shows the Tamil word, pronunciation, English translation & definition, part-of-speech & category badges, bilingual example sentences, **Bookmark**, and **`Mark Learned`** controls. Tapping opens the shared `WordDetailSheet`.
+- **Rich English Meaning Cards:** Shows the Tamil word, pronunciation, English translation & definition, part-of-speech & category badges, bilingual example sentences, **Bookmark**, and **`Mark Learned`** controls. Tapping opens the full `WordDetailScreen`.
 - **No-Match State:** Honest offline fallback message suggesting quick sample Tamil words when a term isn't found in the starter dataset.
+
+---
+
+## Detailed Word Screen
+
+A full bilingual word detail view (`lib/screens/word_detail_screen.dart`), opened whenever a user taps a word across **`HomeScreen`**, **`DictionaryScreen`**, **`SavedScreen`**, **`EnglishToTamilSearchScreen`**, or **`TamilToEnglishSearchScreen`**:
+
+- **Translations Hero Card:** Category and bilingual part-of-speech badges, prominent English word & Tamil translation (`Noto Sans Tamil`), and learned status pill.
+- **Meanings (`Meanings · பொருள்கள்`):** Clear English and Tamil definitions side by side in a structured card.
+- **Pronunciation (`Pronunciation · உச்சரிப்பு`):** Separate English phonetic guide (`pronunciationEn`, e.g., `/sə-ˈren-ə-ti/`) and Tamil transliteration (`pronunciation`, e.g., `/a-mai-dhi/`).
+- **Part of Speech (`Part of Speech · சொல் வகை`):** Grammatical classification displayed in both English (e.g., `Noun`) and Tamil (`partOfSpeechTa`, e.g., `பெயர்ச்சொல்`).
+- **Synonyms (`Synonyms · இணைச்சொற்கள்`):** Grouped English (`synonymsEn`) and Tamil (`synonymsTa`) synonym chips for all 12 curated words.
+- **Examples & Actions:** Bilingual usage examples, app bar **Copy** (clipboard + snackbar confirmation) and **Bookmark** toggles, plus **`Mark Learned`** / **`Learned`** and **`Save`** / **`Saved`** controls synced live with `LearningController`.
+- `WordDetailSheet` remains available for quick bottom-sheet previews and now supports an optional **`View Full Details`** action.
 
 ---
 
@@ -217,7 +231,8 @@ A dedicated screen (`lib/screens/tamil_to_english_search_screen.dart`), accessib
 │   │   │   ├── register_screen.dart# Registration with confirm-password validation
 │   │   │   ├── saved_screen.dart   # Bookmarked words list & empty state
 │   │   │   ├── splash_screen.dart  # Animated branded splash screen
-│   │   │   └── tamil_to_english_search_screen.dart # Dedicated Tamil → English search
+│   │   │   ├── tamil_to_english_search_screen.dart # Dedicated Tamil → English search
+│   │   │   └── word_detail_screen.dart # Full bilingual word detail view
 │   │   ├── services/               # Business logic, storage & external services
 │   │   │   ├── auth_service.dart   # Local auth & SHA-256 session service
 │   │   │   └── preferences_service.dart # Local onboarding state persistence
@@ -295,7 +310,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (31 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (33 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

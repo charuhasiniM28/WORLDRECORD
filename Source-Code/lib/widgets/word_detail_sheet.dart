@@ -11,12 +11,13 @@ Future<void> showWordDetailSheet(
   BuildContext context, {
   required LearningController controller,
   required DictionaryEntry entry,
+  VoidCallback? onViewFullDetails,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) {
+    builder: (sheetContext) {
       return ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
@@ -26,6 +27,12 @@ Future<void> showWordDetailSheet(
             isLearned: controller.isLearned(entry.id),
             onToggleBookmark: () => controller.toggleBookmark(entry.id),
             onToggleLearned: () => controller.toggleLearned(entry.id),
+            onViewFullDetails: onViewFullDetails == null
+                ? null
+                : () {
+                    Navigator.of(sheetContext).pop();
+                    onViewFullDetails();
+                  },
           );
         },
       );
@@ -43,6 +50,7 @@ class WordDetailSheet extends StatelessWidget {
     required this.isLearned,
     required this.onToggleBookmark,
     required this.onToggleLearned,
+    this.onViewFullDetails,
   });
 
   final DictionaryEntry entry;
@@ -50,6 +58,7 @@ class WordDetailSheet extends StatelessWidget {
   final bool isLearned;
   final VoidCallback onToggleBookmark;
   final VoidCallback onToggleLearned;
+  final VoidCallback? onViewFullDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +162,16 @@ class WordDetailSheet extends StatelessWidget {
               ),
             ],
           ),
+          if (onViewFullDetails != null) ...[
+            AppSpacing.gapXs,
+            TransliaButton(
+              label: 'View Full Details',
+              icon: Icons.open_in_new_rounded,
+              variant: TransliaButtonVariant.ghost,
+              fullWidth: true,
+              onPressed: onViewFullDetails,
+            ),
+          ],
         ],
       ),
     );

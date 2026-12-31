@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 import 'english_to_tamil_search_screen.dart';
 import 'tamil_to_english_search_screen.dart';
+import 'word_detail_screen.dart';
 
 /// Translia's main Home Dashboard featuring personalized bilingual greeting,
 /// instant Tamil–English search, language direction selector, daily word card,
@@ -60,10 +61,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openWordDetail(DictionaryEntry entry) {
-    showWordDetailSheet(
-      context,
-      controller: _controller,
-      entry: entry,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WordDetailScreen(
+          controller: _controller,
+          entry: entry,
+        ),
+      ),
     );
   }
 

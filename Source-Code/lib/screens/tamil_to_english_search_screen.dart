@@ -4,6 +4,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'word_detail_screen.dart';
 
 /// Dedicated Tamil-to-English dictionary search screen accepting Tamil Unicode
 /// script or phonetic/Tanglish spelling and displaying rich English meanings.
@@ -318,10 +319,13 @@ class _TamilToEnglishSearchScreenState
                                 widget.controller.toggleBookmark(entry.id),
                             onToggleLearned: () =>
                                 widget.controller.toggleLearned(entry.id),
-                            onTap: () => showWordDetailSheet(
-                              context,
-                              controller: widget.controller,
-                              entry: entry,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => WordDetailScreen(
+                                  controller: widget.controller,
+                                  entry: entry,
+                                ),
+                              ),
                             ),
                           ),
                         ),

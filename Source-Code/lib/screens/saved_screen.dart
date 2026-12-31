@@ -4,6 +4,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'word_detail_screen.dart';
 
 /// Displays all bookmarked Tamil–English words with quick remove and detail view.
 class SavedScreen extends StatelessWidget {
@@ -103,10 +104,13 @@ class SavedScreen extends StatelessWidget {
                               horizontal: AppSpacing.md,
                               vertical: AppSpacing.sm,
                             ),
-                            onTap: () => showWordDetailSheet(
-                              context,
-                              controller: controller,
-                              entry: entry,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => WordDetailScreen(
+                                  controller: controller,
+                                  entry: entry,
+                                ),
+                              ),
                             ),
                             child: Row(
                               children: [

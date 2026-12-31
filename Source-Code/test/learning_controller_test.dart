@@ -38,6 +38,18 @@ void main() {
       expect(first.id, sameDay.id);
       expect(nextDay.id, isNot(equals(first.id)));
     });
+
+    test('sample entries include bilingual pronunciation, POS, and synonyms',
+        () {
+      for (final entry in DictionaryEntry.samples) {
+        expect(entry.pronunciation, isNotEmpty, reason: entry.id);
+        expect(entry.pronunciationEn, isNotEmpty, reason: entry.id);
+        expect(entry.partOfSpeech, isNotEmpty, reason: entry.id);
+        expect(entry.partOfSpeechTa, isNotEmpty, reason: entry.id);
+        expect(entry.synonymsEn, isNotEmpty, reason: entry.id);
+        expect(entry.synonymsTa, isNotEmpty, reason: entry.id);
+      }
+    });
   });
 
   group('LearningController', () {

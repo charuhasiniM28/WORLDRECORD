@@ -494,6 +494,75 @@ void main() {
     expect(find.text('No Tamil meaning found'), findsOneWidget);
   });
 
+  testWidgets(
+      'Detailed word screen displays bilingual translations, meanings, pronunciation, POS, and synonyms',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Dictionary tab and tap "Serenity"
+    await tester.tap(find.text('Dictionary'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Serenity'));
+    await tester.pumpAndSettle();
+
+    // Header & hero translations
+    expect(find.text('Word Details · சொல் விவரம்'), findsOneWidget);
+    expect(find.text('Translations · மொழிபெயர்ப்புகள்'), findsOneWidget);
+    expect(find.text('Serenity'), findsOneWidget);
+    expect(find.text('அமைதி'), findsOneWidget);
+
+    // Meanings in both languages
+    expect(find.text('Meanings · பொருள்கள்'), findsOneWidget);
+    expect(
+      find.text('A state of being calm, peaceful, and untroubled.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('மன அமைதியான, சாந்தமான மற்றும் தெளிவான நிலை.'),
+      findsOneWidget,
+    );
+
+    // Pronunciation in both languages
+    expect(find.text('Pronunciation · உச்சரிப்பு'), findsOneWidget);
+    expect(find.text('/sə-ˈren-ə-ti/'), findsOneWidget);
+    expect(find.text('/a-mai-dhi/'), findsOneWidget);
+
+    // Part of speech in both languages
+    expect(find.text('Part of Speech · சொல் வகை'), findsOneWidget);
+    expect(find.text('Noun'), findsWidgets);
+    expect(find.text('பெயர்ச்சொல்'), findsWidgets);
+
+    // Synonyms in both languages
+    expect(find.text('Synonyms · இணைச்சொற்கள்'), findsOneWidget);
+    expect(find.text('Calm'), findsOneWidget);
+    expect(find.text('Tranquility'), findsOneWidget);
+    expect(find.text('சாந்தம்'), findsOneWidget);
+    expect(find.text('நிம்மதி'), findsOneWidget);
+
+    // Examples & actions
+    expect(find.text('Examples · எடுத்துக்காட்டுகள்'), findsOneWidget);
+    await tester.tap(find.text('Mark Learned'));
+    await tester.pumpAndSettle();
+    expect(find.text('Learned'), findsWidgets);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

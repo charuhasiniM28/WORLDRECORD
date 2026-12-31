@@ -6,6 +6,7 @@ import '../theme/theme.dart';
 import '../widgets/widgets.dart';
 import 'english_to_tamil_search_screen.dart';
 import 'tamil_to_english_search_screen.dart';
+import 'word_detail_screen.dart';
 
 /// Browseable, filterable Tamil–English dictionary catalog with search,
 /// language direction toggle, and category filter chips.
@@ -228,10 +229,13 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
                                     horizontal: AppSpacing.md,
                                     vertical: AppSpacing.sm,
                                   ),
-                                  onTap: () => showWordDetailSheet(
-                                    context,
-                                    controller: widget.controller,
-                                    entry: entry,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => WordDetailScreen(
+                                        controller: widget.controller,
+                                        entry: entry,
+                                      ),
+                                    ),
                                   ),
                                   child: Row(
                                     children: [
