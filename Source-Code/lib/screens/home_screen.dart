@@ -58,25 +58,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openWordDetail(DictionaryEntry entry) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) {
-            return _WordDetailSheet(
-              entry: entry,
-              direction: _controller.direction,
-              isBookmarked: _controller.isBookmarked(entry.id),
-              isLearned: _controller.isLearned(entry.id),
-              onToggleBookmark: () => _controller.toggleBookmark(entry.id),
-              onToggleLearned: () => _controller.toggleLearned(entry.id),
-            );
-          },
-        );
-      },
+    showWordDetailSheet(
+      context,
+      controller: _controller,
+      entry: entry,
     );
   }
 
@@ -990,131 +975,6 @@ class _DictionaryWordTile extends StatelessWidget {
                   : Icons.bookmark_border_rounded,
               color: isBookmarked ? colors.tertiary : colors.onSurfaceVariant,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WordDetailSheet extends StatelessWidget {
-  const _WordDetailSheet({
-    required this.entry,
-    required this.direction,
-    required this.isBookmarked,
-    required this.isLearned,
-    required this.onToggleBookmark,
-    required this.onToggleLearned,
-  });
-
-  final DictionaryEntry entry;
-  final LanguageDirection direction;
-  final bool isBookmarked;
-  final bool isLearned;
-  final VoidCallback onToggleBookmark;
-  final VoidCallback onToggleLearned;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.xs,
-        AppSpacing.xl,
-        AppSpacing.xxl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              LanguageBadge(label: entry.category),
-              LanguageBadge(label: entry.partOfSpeech, isTamil: false),
-            ],
-          ),
-          AppSpacing.gapSm,
-          Text(entry.english, style: theme.textTheme.displaySmall),
-          Text(
-            '${entry.tamil}  ·  ${entry.pronunciation}',
-            style: AppTypography.tamil(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
-              color: colors.primary,
-            ),
-          ),
-          AppSpacing.gapMd,
-          Text(entry.meaningEn, style: theme.textTheme.bodyLarge),
-          AppSpacing.gapXxs,
-          Text(
-            entry.meaningTa,
-            style: AppTypography.tamil(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              height: 1.5,
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-          AppSpacing.gapMd,
-          Container(
-            width: double.infinity,
-            padding: AppSpacing.compactCardPadding,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHigh,
-              borderRadius: AppSpacing.borderMd,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Example · எடுத்துக்காட்டு',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.primary,
-                  ),
-                ),
-                AppSpacing.gapXxs,
-                Text('“${entry.exampleEn}”', style: theme.textTheme.bodyMedium),
-                AppSpacing.gapXxs,
-                Text(
-                  '“${entry.exampleTa}”',
-                  style: AppTypography.tamil(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                    height: 1.45,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          AppSpacing.gapLg,
-          Row(
-            children: [
-              Expanded(
-                child: TransliaButton(
-                  label: isLearned ? 'Learned' : 'Mark Learned',
-                  icon: isLearned
-                      ? Icons.check_circle_rounded
-                      : Icons.school_outlined,
-                  onPressed: onToggleLearned,
-                ),
-              ),
-              AppSpacing.hGapSm,
-              TransliaButton(
-                label: isBookmarked ? 'Saved' : 'Save',
-                icon: isBookmarked
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                variant: TransliaButtonVariant.outlined,
-                onPressed: onToggleBookmark,
-              ),
-            ],
           ),
         ],
       ),

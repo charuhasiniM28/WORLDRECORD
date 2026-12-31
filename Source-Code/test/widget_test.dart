@@ -330,6 +330,67 @@ void main() {
     expect(find.text('1 matching word'), findsNothing);
   });
 
+  testWidgets(
+      'Bottom navigation switches between Home, Dictionary, Practice, Saved, and Profile',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // All 5 destinations exist
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Dictionary'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    // Dictionary tab & category filter
+    await tester.tap(find.text('Dictionary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dictionary · அகராதி'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Values'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wisdom'), findsOneWidget);
+    expect(find.text('Gratitude'), findsOneWidget);
+
+    // Practice tab: reveal flashcard & switch to Quick Quiz
+    await tester.tap(find.text('Practice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Practice · பயிற்சி'), findsOneWidget);
+    await tester.tap(find.text('Reveal Meaning'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hide Meaning'), findsOneWidget);
+    await tester.tap(find.text('Quick Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose the matching translation'), findsOneWidget);
+
+    // Saved tab shows default bookmarked word ("Bridge")
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved · சேமிப்பு'), findsOneWidget);
+    expect(find.text('1 saved'), findsOneWidget);
+    expect(find.text('Bridge'), findsOneWidget);
+
+    // Profile tab shows preferences and dark mode switch
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile · சுயவிவரம்'), findsOneWidget);
+    expect(find.text('Preferences'), findsOneWidget);
+    expect(find.text('Dark Mode'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

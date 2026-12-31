@@ -3,14 +3,14 @@
 > **Platform:** Android & Web (Flutter)  
 > **Package Name:** `translia` (`com.example.translia`)  
 > **Version:** `1.0.0+1`  
-> **Status:** In Progress (Design system, splash, onboarding, auth & home dashboard complete)
+> **Status:** In Progress (Core app shell, auth, dashboard & 5-tab navigation complete)
 
 ---
 
 ## Description
 
-Translia is a Flutter application scaffolded with a clean, modular architecture, a branded animated splash screen, bilingual Tamil–English dictionary onboarding screens, offline-first local authentication with session management, an interactive home dashboard, and a modern Material 3 design system tailored for **English and Tamil** interfaces.  
-This repository currently contains the project foundation, custom `TransliaLogo` emblem, smooth animated `SplashScreen`, 3-slide `OnboardingScreen`, `AuthService` + `AuthController` (salted SHA-256 hashing, session restore/expiry, guest mode, logout), `LoginScreen`, `RegisterScreen`, `HomeScreen` dashboard (greeting, live bilingual search, language direction toggle, daily word, learning statistics, word detail sheet), design tokens, reusable UI components, bilingual typography system, and light/dark theme switching.
+Translia is a Flutter application scaffolded with a clean, modular architecture, a branded animated splash screen, bilingual Tamil–English dictionary onboarding screens, offline-first local authentication with session management, a 5-tab Material 3 bottom navigation shell (**Home**, **Dictionary**, **Practice**, **Saved**, **Profile**), and a modern design system tailored for **English and Tamil** interfaces.  
+This repository includes the custom `TransliaLogo` emblem, `SplashScreen`, 3-slide `OnboardingScreen`, `AuthService` + `AuthController` (salted SHA-256 hashing, session restore/expiry, guest mode, logout), `LoginScreen`, `RegisterScreen`, `MainShell` hosting the `HomeScreen` dashboard, `DictionaryScreen`, `PracticeScreen` (flashcards & quick quiz), `SavedScreen`, `ProfileScreen`, shared `WordDetailSheet`, design tokens, bilingual typography, and light/dark theme switching.
 
 ---
 
@@ -64,6 +64,7 @@ Custom semantic tokens (`success`, `warning`, `info`, `cardBorder`, `mutedText`,
 
 ### Reusable Components (`lib/widgets/`)
 
+- **`WordDetailSheet` (`showWordDetailSheet`)** — Shared modal bottom sheet displaying English/Tamil meanings, pronunciation, category & part-of-speech badges, bilingual examples, save, and mark-learned toggles.
 - **`OnboardingIllustration`** — Custom vector dictionary illustrations for Lookup (`EN ↔ TA` search card), Pronunciation (waveform + example sentence card), and Offline Bookmarks (saved words + offline-ready badge).
 - **`TransliaLogo`** — Crisp vector-drawn emblem pairing English **`A`** and Tamil **`அ`** tiles linked by a subtle bridge arc, supporting both gradient (`onGradient: true`) and light-surface (`onGradient: false`) modes.
 - **`TransliaButton`** — Variants: `primary`, `secondary`, `outlined`, `ghost`, `destructive`; sizes: `small`, `medium`, `large`; supports leading icons, `isLoading` spinner, and `fullWidth`.
@@ -143,7 +144,21 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
 - **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
 - **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
-- **Explore Words & Detail Sheet:** Quick word tiles opening a modal bottom sheet with English/Tamil meanings, pronunciation, bilingual example sentences, save, and mark-learned actions.
+- **Explore Words & Detail Sheet:** Quick word tiles opening the shared `WordDetailSheet` modal with English/Tamil meanings, pronunciation, bilingual example sentences, save, and mark-learned actions.
+
+---
+
+## Bottom Navigation (`lib/screens/main_shell.dart`)
+
+`MainShell` hosts five persistent sections inside an `IndexedStack` backed by a Material 3 `NavigationBar`:
+
+| Tab | Screen | Highlights |
+|---|---|---|
+| **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
+| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), category filter chips |
+| **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
+| **Saved** | `SavedScreen` | Bookmarked words list with live count badge, quick unbookmark, and empty-state link to Dictionary |
+| **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
 
 ---
 
@@ -169,10 +184,15 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 │   │   │   └── learning_controller.dart # Dashboard search, daily word & stats state
 │   │   ├── routes/                 # App navigation & route definitions
 │   │   ├── screens/                # Feature screens
+│   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
 │   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
 │   │   │   ├── login_screen.dart   # Email/password login with auth feedback
+│   │   │   ├── main_shell.dart     # 5-tab Material 3 bottom navigation shell
 │   │   │   ├── onboarding_screen.dart # 3-slide bilingual onboarding flow
+│   │   │   ├── practice_screen.dart# Flashcards & multiple-choice quick quiz
+│   │   │   ├── profile_screen.dart # Profile, preferences & logout/sign-in
 │   │   │   ├── register_screen.dart# Registration with confirm-password validation
+│   │   │   ├── saved_screen.dart   # Bookmarked words list & empty state
 │   │   │   └── splash_screen.dart  # Animated branded splash screen
 │   │   ├── services/               # Business logic, storage & external services
 │   │   │   ├── auth_service.dart   # Local auth & SHA-256 session service
@@ -192,6 +212,7 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 │   │   │   ├── translia_button.dart# Reusable button variants & sizes
 │   │   │   ├── translia_card.dart  # Reusable card variants
 │   │   │   ├── translia_logo.dart  # Vector A ↔ அ brand logo emblem
+│   │   │   ├── word_detail_sheet.dart # Shared bilingual word detail modal
 │   │   │   └── widgets.dart        # Barrel export
 │   │   ├── app.dart                # Root TransliaApp (splash, onboarding, login, theme)
 │   │   └── main.dart               # Application entry point
@@ -250,7 +271,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (26 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (27 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers/auth_controller.dart';
 import 'providers/learning_controller.dart';
-import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
@@ -130,29 +130,36 @@ class _TransliaAppState extends State<TransliaApp> {
   Widget _buildHome() {
     return ListenableBuilder(
       listenable: _authController,
-      builder: (context, _) => HomeScreen(
-        session: _authController.session,
-        learningController: _learningController,
-        onToggleTheme: _toggleTheme,
-        onReplayOnboarding: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (routeContext) => OnboardingScreen(
-              preferencesService: widget.preferencesService,
-              onFinished: () => Navigator.of(routeContext).pop(),
+      builder: (context, _) {
+        final isDark = _themeMode == ThemeMode.dark ||
+            (_themeMode == ThemeMode.system &&
+                View.of(context).platformDispatcher.platformBrightness ==
+                    Brightness.dark);
+        return MainShell(
+          session: _authController.session,
+          learningController: _learningController,
+          isDarkMode: isDark,
+          onToggleTheme: _toggleTheme,
+          onReplayOnboarding: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (routeContext) => OnboardingScreen(
+                preferencesService: widget.preferencesService,
+                onFinished: () => Navigator.of(routeContext).pop(),
+              ),
             ),
           ),
-        ),
-        onOpenLogin: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (routeContext) => _buildLoginModal(routeContext),
+          onOpenLogin: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (routeContext) => _buildLoginModal(routeContext),
+            ),
           ),
-        ),
-        onLogout: () async {
-          await _authController.logout();
-          if (!context.mounted) return;
-          _replaceAllWithFade(context, _buildLogin());
-        },
-      ),
+          onLogout: () async {
+            await _authController.logout();
+            if (!context.mounted) return;
+            _replaceAllWithFade(context, _buildLogin());
+          },
+        );
+      },
     );
   }
 

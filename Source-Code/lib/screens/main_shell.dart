@@ -1,0 +1,118 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/auth_user.dart';
+import '../providers/learning_controller.dart';
+import 'dictionary_screen.dart';
+import 'home_screen.dart';
+import 'practice_screen.dart';
+import 'profile_screen.dart';
+import 'saved_screen.dart';
+
+/// Root 5-tab navigation shell hosting Home, Dictionary, Practice, Saved,
+/// and Profile sections inside an [IndexedStack] to preserve tab state.
+class MainShell extends StatefulWidget {
+  const MainShell({
+    super.key,
+    required this.learningController,
+    this.session,
+    this.isDarkMode = false,
+    this.initialIndex = 0,
+    this.onToggleTheme,
+    this.onReplayOnboarding,
+    this.onOpenLogin,
+    this.onLogout,
+  });
+
+  final LearningController learningController;
+  final AuthSession? session;
+  final bool isDarkMode;
+  final int initialIndex;
+  final VoidCallback? onToggleTheme;
+  final VoidCallback? onReplayOnboarding;
+  final VoidCallback? onOpenLogin;
+  final VoidCallback? onLogout;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+  }
+
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <Widget>[
+      HomeScreen(
+        session: widget.session,
+        learningController: widget.learningController,
+        onToggleTheme: widget.onToggleTheme,
+        onReplayOnboarding: widget.onReplayOnboarding,
+        onOpenLogin: widget.onOpenLogin,
+        onLogout: widget.onLogout,
+      ),
+      DictionaryScreen(controller: widget.learningController),
+      PracticeScreen(controller: widget.learningController),
+      SavedScreen(
+        controller: widget.learningController,
+        onBrowseDictionary: () => _selectTab(1),
+      ),
+      ProfileScreen(
+        learningController: widget.learningController,
+        session: widget.session,
+        isDarkMode: widget.isDarkMode,
+        onToggleTheme: widget.onToggleTheme,
+        onReplayOnboarding: widget.onReplayOnboarding,
+        onOpenLogin: widget.onOpenLogin,
+        onLogout: widget.onLogout,
+      ),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: pages,
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _selectTab,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book_rounded),
+            label: 'Dictionary',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(Icons.quiz_rounded),
+            label: 'Practice',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bookmark_border_rounded),
+            selectedIcon: Icon(Icons.bookmark_rounded),
+            label: 'Saved',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
