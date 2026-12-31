@@ -155,10 +155,21 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 | Tab | Screen | Highlights |
 |---|---|---|
 | **Home** | `HomeScreen` | Greeting, live search, language direction toggle, Word of the Day, learning stats |
-| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), category filter chips |
+| **Dictionary** | `DictionaryScreen` | Full bilingual catalog, search bar, direction chip (`EN → TA` / `TA → EN`), category filter chips, **`TA → EN`** Tamil search shortcut |
 | **Practice** | `PracticeScreen` | Flip flashcards (`Reveal Meaning` + `Mark Learned`) and 4-option `Quick Quiz` with score tracking |
 | **Saved** | `SavedScreen` | Bookmarked words list with live count badge, quick unbookmark, and empty-state link to Dictionary |
 | **Profile** | `ProfileScreen` | User avatar/session badge, learning metrics, lookup direction & Dark Mode settings, replay onboarding, and `Logout` / `Sign In` |
+
+---
+
+## Tamil → English Dictionary Search
+
+A dedicated screen (`lib/screens/tamil_to_english_search_screen.dart`), accessible from both **`HomeScreen`** (**`Tamil → EN`**) and **`DictionaryScreen`** (**`TA → EN`** app bar chip):
+
+- **Tamil Unicode & Phonetic Search:** Enter Tamil script (e.g., `அமைதி`, `ஒளி`, `பாலம்`) or phonetic/Tanglish spelling (e.g., `nanri`, `oli`, `paalam`) via `DictionaryEntry.matchesTamilQuery(...)`.
+- **Quick Suggestions & Recent History:** Tap-ready Tamil suggestion chips plus persisted recent searches (`translia_recent_tamil_searches` in `shared_preferences`) with **`Clear`** support.
+- **Rich English Meaning Cards:** Shows the Tamil word, pronunciation, English translation & definition, part-of-speech & category badges, bilingual example sentences, **Bookmark**, and **`Mark Learned`** controls. Tapping opens the shared `WordDetailSheet`.
+- **No-Match State:** Honest offline fallback message suggesting quick sample Tamil words when a term isn't found in the starter dataset.
 
 ---
 
@@ -193,7 +204,8 @@ The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry
 │   │   │   ├── profile_screen.dart # Profile, preferences & logout/sign-in
 │   │   │   ├── register_screen.dart# Registration with confirm-password validation
 │   │   │   ├── saved_screen.dart   # Bookmarked words list & empty state
-│   │   │   └── splash_screen.dart  # Animated branded splash screen
+│   │   │   ├── splash_screen.dart  # Animated branded splash screen
+│   │   │   └── tamil_to_english_search_screen.dart # Dedicated Tamil → English search
 │   │   ├── services/               # Business logic, storage & external services
 │   │   │   ├── auth_service.dart   # Local auth & SHA-256 session service
 │   │   │   └── preferences_service.dart # Local onboarding state persistence
@@ -271,7 +283,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (27 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (29 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

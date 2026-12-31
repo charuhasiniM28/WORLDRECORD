@@ -391,6 +391,57 @@ void main() {
     expect(find.text('Dark Mode'), findsOneWidget);
   });
 
+  testWidgets('Tamil to English search finds meanings for Tamil and phonetic input',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open dedicated Tamil -> English screen from Home
+    await tester.tap(find.text('Tamil → EN'));
+    await tester.pumpAndSettle();
+    expect(find.text('தமிழ் → ஆங்கிலம் அகராதி'), findsOneWidget);
+
+    // Search Tamil script word
+    await tester.enterText(find.byType(TextField), 'அமைதி');
+    await tester.tap(find.text('Find'));
+    await tester.pumpAndSettle();
+    expect(find.text('Serenity'), findsOneWidget);
+    expect(
+      find.text('A state of being calm, peaceful, and untroubled.'),
+      findsOneWidget,
+    );
+
+    // Search phonetic/Tanglish spelling
+    await tester.enterText(find.byType(TextField), 'nanri');
+    await tester.tap(find.text('Find'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gratitude'), findsOneWidget);
+
+    // Clear reveals recent searches
+    await tester.tap(find.byTooltip('Clear Tamil search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(find.text('nanri'), findsOneWidget);
+
+    // No match state
+    await tester.enterText(find.byType(TextField), 'zzzzzz');
+    await tester.tap(find.text('Find'));
+    await tester.pumpAndSettle();
+    expect(find.text('No English meaning found'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

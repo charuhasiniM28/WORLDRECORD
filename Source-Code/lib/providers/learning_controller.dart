@@ -15,6 +15,7 @@ class LearningController extends ChangeNotifier {
   static const String _learnedKey = 'translia_learned_words';
   static const String _searchesKey = 'translia_searches_today';
   static const String _streakKey = 'translia_streak_days';
+  static const String _recentTamilKey = 'translia_recent_tamil_searches';
 
   final List<DictionaryEntry> _entries;
 
@@ -22,6 +23,7 @@ class LearningController extends ChangeNotifier {
   String _searchQuery = '';
   final Set<String> _bookmarkedIds = <String>{'bridge'};
   final Set<String> _learnedIds = <String>{'light', 'gratitude'};
+  final List<String> _recentTamilSearches = <String>[];
   int _searchesToday = 0;
   int _streakDays = 1;
   bool _isInitialized = false;
@@ -30,6 +32,16 @@ class LearningController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   bool get isInitialized => _isInitialized;
   List<DictionaryEntry> get entries => List.unmodifiable(_entries);
+  List<String> get recentTamilSearches =>
+      List.unmodifiable(_recentTamilSearches);
+
+  List<DictionaryEntry> searchTamilToEnglish(String query) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const <DictionaryEntry>[];
+    return _entries
+        .where((entry) => entry.matchesTamilQuery(trimmed))
+        .toList();
+  }
 
   DictionaryEntry get dailyWord =>
       DictionaryEntry.wordOfTheDay(entries: _entries);
@@ -77,6 +89,13 @@ class LearningController extends ChangeNotifier {
 
       _searchesToday = prefs.getInt(_searchesKey) ?? 0;
       _streakDays = prefs.getInt(_streakKey) ?? 1;
+
+      final savedRecentTamil = prefs.getStringList(_recentTamilKey);
+      if (savedRecentTamil != null) {
+        _recentTamilSearches
+          ..clear()
+          ..addAll(savedRecentTamil);
+      }
     } catch (_) {
       // Keep sensible offline defaults if storage is unavailable.
     } finally {
@@ -106,6 +125,27 @@ class LearningController extends ChangeNotifier {
       await _persistInt(_searchesKey, _searchesToday);
     }
     notifyListeners();
+  }
+
+  Future<void> recordTamilSearch(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    _searchesToday += 1;
+    _recentTamilSearches.removeWhere((item) => item == trimmed);
+    _recentTamilSearches.insert(0, trimmed);
+    if (_recentTamilSearches.length > 6) {
+      _recentTamilSearches.removeRange(6, _recentTamilSearches.length);
+    }
+    notifyListeners();
+    await _persistInt(_searchesKey, _searchesToday);
+    await _persistStringList(_recentTamilKey, _recentTamilSearches);
+  }
+
+  Future<void> clearRecentTamilSearches() async {
+    if (_recentTamilSearches.isEmpty) return;
+    _recentTamilSearches.clear();
+    notifyListeners();
+    await _persistStringList(_recentTamilKey, const <String>[]);
   }
 
   void clearSearch() {

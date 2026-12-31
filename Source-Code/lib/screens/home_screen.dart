@@ -6,6 +6,7 @@ import '../models/learning_stats.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'tamil_to_english_search_screen.dart';
 
 /// Translia's main Home Dashboard featuring personalized bilingual greeting,
 /// instant Tamil–English search, language direction selector, daily word card,
@@ -164,9 +165,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                     AppSpacing.gapLg,
-                    const SectionHeader(
+                    SectionHeader(
                       title: 'Language Options',
                       subtitle: 'Choose your lookup direction',
+                      trailing: TextButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TamilToEnglishSearchScreen(
+                                controller: _controller,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.translate_rounded, size: 18),
+                        label: const Text('Tamil → EN'),
+                      ),
                     ),
                     AppSpacing.gapSm,
                     _LanguageSelector(

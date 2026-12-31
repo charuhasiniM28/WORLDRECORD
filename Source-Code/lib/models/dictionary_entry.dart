@@ -58,6 +58,19 @@ class DictionaryEntry {
         category.toLowerCase().contains(normalized);
   }
 
+  /// Matches Tamil Unicode text, Tamil meaning, or simplified phonetic/Tanglish
+  /// spelling (ignoring slashes, hyphens, and spaces).
+  bool matchesTamilQuery(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return false;
+    final compactQuery = normalized.replaceAll(RegExp(r'[\s\-/]'), '');
+    final compactPronunciation =
+        pronunciation.toLowerCase().replaceAll(RegExp(r'[\s\-/]'), '');
+    return tamil.toLowerCase().contains(normalized) ||
+        meaningTa.toLowerCase().contains(normalized) ||
+        compactPronunciation.contains(compactQuery);
+  }
+
   /// Selects a deterministic word of the day from [entries] based on [date].
   static DictionaryEntry wordOfTheDay({
     DateTime? date,

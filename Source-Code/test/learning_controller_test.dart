@@ -81,5 +81,34 @@ void main() {
       controller.clearSearch();
       expect(controller.searchResults, isEmpty);
     });
+
+    test('supports Tamil Unicode & phonetic search with recent history',
+        () async {
+      final controller = LearningController();
+      await controller.initialize();
+
+      expect(
+        controller.searchTamilToEnglish('அமைதி').map((e) => e.id),
+        contains('serenity'),
+      );
+      expect(
+        controller.searchTamilToEnglish('nanri').map((e) => e.id),
+        contains('gratitude'),
+      );
+      expect(controller.searchTamilToEnglish('unknownwordxyz'), isEmpty);
+
+      await controller.recordTamilSearch('அமைதி');
+      await controller.recordTamilSearch('ஒளி');
+      expect(controller.recentTamilSearches, ['ஒளி', 'அமைதி']);
+      expect(controller.stats.searchesToday, 2);
+
+      // Persists across instances
+      final reloaded = LearningController();
+      await reloaded.initialize();
+      expect(reloaded.recentTamilSearches, ['ஒளி', 'அமைதி']);
+
+      await reloaded.clearRecentTamilSearches();
+      expect(reloaded.recentTamilSearches, isEmpty);
+    });
   });
 }

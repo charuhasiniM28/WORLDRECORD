@@ -4,6 +4,7 @@ import '../models/dictionary_entry.dart';
 import '../providers/learning_controller.dart';
 import '../theme/theme.dart';
 import '../widgets/widgets.dart';
+import 'tamil_to_english_search_screen.dart';
 
 /// Browseable, filterable Tamil–English dictionary catalog with search,
 /// language direction toggle, and category filter chips.
@@ -55,6 +56,27 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
           appBar: AppBar(
             title: const Text('Dictionary · அகராதி'),
             actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: ActionChip(
+                  avatar: Icon(
+                    Icons.translate_rounded,
+                    size: 16,
+                    color: colors.secondary,
+                  ),
+                  label: const Text('TA → EN'),
+                  tooltip: 'Tamil to English search',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TamilToEnglishSearchScreen(
+                          controller: widget.controller,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
                 child: ActionChip(
