@@ -141,10 +141,11 @@ Translia implements offline-first local authentication and session management (n
 The main dashboard (`lib/screens/home_screen.dart`), powered by `DictionaryEntry` (`lib/models/dictionary_entry.dart`), `LearningStats` (`lib/models/learning_stats.dart`), and `LearningController` (`lib/providers/learning_controller.dart`):
 
 - **Personalized Bilingual Greeting:** Time-aware English and Tamil greeting (`Good morning` / `காலை வணக்கம்`, `Good afternoon` / `மதிய வணக்கம்`, `Good evening` / `மாலை வணக்கம்`) with the active user's first name, avatar initials, and `Active` / `Guest` badge.
-- **Instant Bilingual Search Bar:** Live filtering across 20 curated English–Tamil words (nouns, verbs, adjectives, and greeting), pronunciations, meanings, and categories, with clear button and search count tracking.
+- **Instant Bilingual Search Bar:** Live filtering across 34 curated English–Tamil words (nouns, verbs, adjectives, greeting, and topic vocabulary), pronunciations, meanings, and categories, with clear button and search count tracking.
 - **Language Options Toggle:** Interactive **`EN → TA` (`English → Tamil`)** and **`TA → EN` (`தமிழ் → English`)** selector persisted via `shared_preferences`, dynamically updating search hints and primary/secondary script hierarchy.
 - **Word of the Day (`இன்றைய சொல்`):** Gradient hero card rotating deterministically by date, featuring pronunciation, part of speech, meaning, **Bookmark** toggle, **`Mark Learned`** toggle, and **`Examples`** bottom sheet.
 - **Learning Statistics:** Daily goal progress bar (`X / 10 words learned`) plus a 2×2 metric grid tracking **Words Learned**, **Day Streak**, **Saved Words**, and **Searches Today** (persisted locally).
+- **Vocabulary Categories (`சொல் வகைகள்`):** Responsive topic grid featuring **Daily Life**, **Education**, **Travel**, **Business**, **Food**, **Technology**, and **Communication** with word counts, learned progress, and navigation to `CategoryWordsScreen`.
 - **Explore Words & Detailed View:** Quick word tiles open the full bilingual `WordDetailScreen` with English/Tamil translations, meanings, pronunciations, parts of speech, synonyms, example sentences, copy, save, and mark-learned actions.
 
 ---
@@ -201,7 +202,7 @@ A full bilingual word detail view (`lib/screens/word_detail_screen.dart`), opene
 
 ## Bilingual Vocabulary & Example Sentences
 
-Translia's offline starter dictionary (`lib/models/dictionary_entry.dart`) now includes **20 curated English–Tamil vocabulary words** across nouns, verbs, adjectives, and a greeting, each backed by `UsageExample` pairs (2 per word, **40 clear bilingual examples**):
+Translia's offline starter dictionary (`lib/models/dictionary_entry.dart`) now includes **34 curated English–Tamil vocabulary words** across nouns, verbs, adjectives, a greeting, and 7 everyday topics, each backed by `UsageExample` pairs (2 per word, **68 clear bilingual examples**):
 
 | Part of Speech | Sample Words |
 |---|---|
@@ -211,6 +212,24 @@ Translia's offline starter dictionary (`lib/models/dictionary_entry.dart`) now i
 | **Greeting (`வாழ்த்துச்சொல்`)** | `Hello · வணக்கம்` |
 
 Each `UsageExample` stores a **context label**, **English sentence**, **clear Tamil translation**, and optional **usage note**, displayed in full on `WordDetailScreen` and previewed on revealed flashcards in `PracticeScreen`.
+
+---
+
+## Vocabulary Categories
+
+A responsive bilingual topic grid (`lib/widgets/vocabulary_categories_section.dart`) on **`HomeScreen`** powered by `VocabularyCategory` (`lib/models/vocabulary_category.dart`), opening `CategoryWordsScreen` (`lib/screens/category_words_screen.dart`) with a learned progress bar, in-category filter, Play/Pause pronunciation, and bookmark controls:
+
+| Topic | தமிழ் | Sample Words |
+|---|---|---|
+| **Daily Life** | `தினசரி வாழ்க்கை` | `Morning · காலை`, `Home · வீடு` |
+| **Education** | `கல்வி` | `Teacher · ஆசிரியர்`, `Book · புத்தகம்` |
+| **Travel** | `பயணம்` | `Ticket · பயணச்சீட்டு`, `Station · நிலையம்` |
+| **Business** | `வணிகம்` | `Meeting · கூட்டம்`, `Profit · இலாபம்` |
+| **Food** | `உணவு` | `Meal · உணவு`, `Water · தண்ணீர்` |
+| **Technology** | `தொழில்நுட்பம்` | `Computer · கணினி`, `Internet · இணையம்` |
+| **Communication** | `தொடர்பு` | `Message · செய்தி`, `Question · கேள்வி` |
+
+All 7 topics also appear automatically as filter chips in **`DictionaryScreen`**.
 
 ---
 
@@ -248,12 +267,14 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── auth_user.dart      # AuthUser, AuthSession & AuthException
 │   │   │   ├── dictionary_entry.dart # DictionaryEntry & LanguageDirection
 │   │   │   ├── learning_stats.dart # Daily goal & learning metrics model
-│   │   │   └── onboarding_item.dart# Bilingual onboarding slide model & content
+│   │   │   ├── onboarding_item.dart# Bilingual onboarding slide model & content
+│   │   │   └── vocabulary_category.dart # 7 everyday bilingual topic definitions
 │   │   ├── providers/              # State management / providers
 │   │   │   ├── auth_controller.dart# Session ChangeNotifier controller
 │   │   │   └── learning_controller.dart # Dashboard search, daily word & stats state
 │   │   ├── routes/                 # App navigation & route definitions
 │   │   ├── screens/                # Feature screens
+│   │   │   ├── category_words_screen.dart # Words browser for a selected topic
 │   │   │   ├── dictionary_screen.dart # Searchable catalog with category filters
 │   │   │   ├── english_to_tamil_search_screen.dart # Dedicated English → Tamil search
 │   │   │   ├── home_screen.dart    # Greeting, search, daily word & stats dashboard
@@ -287,6 +308,7 @@ Translia provides spoken pronunciation for both **English (`en-US`)** and **Tami
 │   │   │   ├── translia_button.dart# Reusable button variants & sizes
 │   │   │   ├── translia_card.dart  # Reusable card variants
 │   │   │   ├── translia_logo.dart  # Vector A ↔ அ brand logo emblem
+│   │   │   ├── vocabulary_categories_section.dart # 7-topic bilingual category grid
 │   │   │   ├── word_detail_sheet.dart # Shared bilingual word detail modal
 │   │   │   └── widgets.dart        # Barrel export
 │   │   ├── app.dart                # Root TransliaApp (splash, onboarding, login, theme)
@@ -347,7 +369,7 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 | Check | Command | Result |
 |---|---|---|
 | Static Analysis | `flutter analyze` | PASS — `No issues found!` |
-| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (39 tests) |
+| Unit & Widget Tests | `flutter test` | PASS — `All tests passed!` (41 tests) |
 | Release Build | `flutter build apk --release` | Not run yet |
 | Screenshots | `assets/screenshots/` | Pending Translia app screenshots |
 

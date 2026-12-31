@@ -673,6 +673,54 @@ void main() {
     learning.dispose();
   });
 
+  testWidgets(
+      'Vocabulary categories section displays all 7 topics and opens topic words',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const TransliaApp(
+        initialThemeMode: ThemeMode.light,
+        showSplash: false,
+        showOnboarding: false,
+        showLogin: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Vocabulary Categories'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vocabulary Categories'), findsOneWidget);
+    expect(find.text('Daily Life'), findsOneWidget);
+    expect(find.text('Education'), findsOneWidget);
+    expect(find.text('Travel'), findsOneWidget);
+    expect(find.text('Business'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('Technology'), findsOneWidget);
+    expect(find.text('Communication'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Food'));
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meal'), findsOneWidget);
+    expect(find.text('Water'), findsOneWidget);
+    expect(find.text('0 of 2 words learned'), findsOneWidget);
+
+    await tester.tap(find.text('Meal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Word Details · சொல் விவரம்'), findsOneWidget);
+    expect(find.text('உணவு'), findsOneWidget);
+  });
+
   testWidgets('Theme toggle switches between light and dark modes',
       (tester) async {
     await tester.pumpWidget(

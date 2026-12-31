@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:translia/models/dictionary_entry.dart';
+import 'package:translia/models/vocabulary_category.dart';
 import 'package:translia/providers/learning_controller.dart';
 
 void main() {
@@ -77,6 +78,28 @@ void main() {
       expect(entry.allExamples.first.context, 'Everyday');
       expect(entry.allExamples.first.english, 'Drink clean water every day.');
       expect(entry.allExamples.first.tamil, 'தினமும் சுத்தமான நீர் குடிக்கவும்.');
+    });
+
+    test('vocabulary categories include all 7 topics with matching entries', () {
+      const expected = <String>[
+        'Daily Life',
+        'Education',
+        'Travel',
+        'Business',
+        'Food',
+        'Technology',
+        'Communication',
+      ];
+      expect(
+        VocabularyCategory.all.map((c) => c.title).toList(),
+        expected,
+      );
+      for (final category in VocabularyCategory.all) {
+        final words = DictionaryEntry.samples
+            .where((entry) => entry.category == category.title)
+            .toList();
+        expect(words.length, greaterThanOrEqualTo(2), reason: category.title);
+      }
     });
   });
 
